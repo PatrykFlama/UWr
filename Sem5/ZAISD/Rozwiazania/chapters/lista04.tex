@@ -1,0 +1,346 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 192-213.
+
+\begin{center}
+\begin{tabular}{|*{13}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 \\ \hline
+X & X & X & -- & -- & -- & X & X & X & X & X$\sim$ & X & -- \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Przypomnienie -- definicja przepływu.} Przepływ ($s$--$t$-przepływ) to funkcja $f : V \times V \to \mathbb{R}$, spełniająca:
+\begin{enumerate}
+  \item ograniczenia przepływu: $0 \le f(u, v) \le c(u, v)$ dla każdej pary $u, v \in V$,
+  \item zachowanie przepływu (prawo Kirchhoffa): dla każdego $u \in V \setminus \{s, t\}$:
+        $\sum_{v \in V} f(v, u) = \sum_{v \in V} f(u, v)$.
+\end{enumerate}
+Wartość przepływu: $|f| = \sum_{v \in V} f(s, v) - \sum_{v \in V} f(v, s)$. Szukamy przepływu o maksymalnej wartości.
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Rozważ naturalne uogólnienie problemu przepływu na sieci przepływowe, w których jest więcej niż jedno źródło i/lub ujście.
+Zdefiniuj nowy problem jak na wykładzie, podaj ewentualne założenia i pokaż odpowiednią równoważność między Twoim
+problemem, a problemem standardowego przepływu z jednym źródłem i ujściem.
+\end{tresc}
+
+Niech $S$ -- zbiór źródeł, $T$ -- zbiór ujść ($S \cap T = \emptyset$). Definicja:
+\begin{enumerate}
+  \item ograniczenia przepływu -- się nie zmieniają,
+  \item zachowanie przepływu: $\forall_{u \in V \setminus (S \cup T)}\ \sum_v f(v, u) = \sum_v f(u, v)$,
+\end{enumerate}
+\[
+  |f| = \sum_{s \in S} \Big( \sum_{v \in V} f(s, v) - \sum_{v \in V} f(v, s) \Big).
+\]
+
+\textbf{Równoważność.} ($\Leftarrow$) Jedno źródło i ujście to szczególny przypadek wielu.
+($\Rightarrow$) Jak mamy wiele, to możemy zrobić jedno: dodajemy superźródło $s$ z krawędziami $s \to s_i$ o przepustowości
+$\infty$ dla każdego $s_i \in S$ oraz superujście $t$ z krawędziami $t_j \to t$ o przepustowości $\infty$.
+Przepływy w obu sieciach odpowiadają sobie wzajemnie (przepływ na krawędzi $s \to s_i$ to to, co netto wypływa z $s_i$)
+i mają tę samą wartość.
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}]
+  \node[v, label=left:$s$] (s) at (0,0) {};
+  \draw (1,0) ellipse (0.3 and 0.8); \node at (1,0) {$S$};
+  \foreach \y in {0.5,0.2,-0.2,-0.5} \draw[-{Stealth}] (s) -- (0.75,\y);
+  \draw (3.5,0) ellipse (0.3 and 0.8); \node at (3.5,0) {$T$};
+  \node[v, label=right:$t$] (t) at (4.5,0) {};
+  \foreach \y in {0.5,0.2,-0.2,-0.5} \draw[-{Stealth}] (3.75,\y) -- (t);
+\end{tikzpicture}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Wyraź definicję problemu maksymalnego przepływu w postaci programu liniowego.
+\end{tresc}
+
+Zmienne: $f(u, v)$ dla każdej pary $u, v \in V$.
+\begin{align*}
+  \text{cel:} \quad & \max \sum_{v \in V} f(s, v) - \sum_{v \in V} f(v, s) \\
+  \text{Kirchhoff:} \quad & \sum_{v \in V} f(u, v) - f(v, u) = 0 && \forall_{u \in V \setminus \{s, t\}} \\
+  \text{przepustowość:} \quad & f(u, v) - c(u, v) \le 0,\quad f(u, v) \ge 0 && \forall_{u, v \in V}
+\end{align*}
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{X}
+\begin{tresc}
+Rozważ uogólnienie problemu przepływu do wariantu, w którym również wierzchołki mają swoje ograniczenia przepustowości.
+Pokaż w jaki sposób za pomocą standardowych metod można rozwiązać i ten problem.
+
+Wskazówka: Przekształć oryginalną sieć przepływową w równoważną, w której ograniczenia są tylko na krawędziach.
+\end{tresc}
+
+Każdy wierzchołek $v$ o przepustowości $c(v)$ rozbijamy na dwa: $v_{\mathit{in}}$ i $v_{\mathit{out}}$, połączone krawędzią
+$v_{\mathit{in}} \to v_{\mathit{out}}$ o przepustowości $c(v)$. Krawędzie wchodzące do $v$ wchodzą teraz do $v_{\mathit{in}}$,
+a wychodzące wychodzą z $v_{\mathit{out}}$. Cały przepływ przez $v$ musi przejść przez nową krawędź, więc jest
+ograniczony przez $c(v)$; uruchamiamy zwykły algorytm na przepływ.
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}]
+  \node[v, label=above:$v$, label=below:{$c(v)$}] (v) at (0,0) {};
+  \foreach \a in {150,180,210} \draw[-{Stealth}] (\a:0.9) -- (v);
+  \foreach \a in {30,0,-30} \draw[-{Stealth}] (v) -- (\a:0.9);
+  \node at (1.8,0) {$\iff$};
+  \node[v, label=above:$v_{\mathit{in}}$] (a) at (3.5,0) {};
+  \node[v, label=above:$v_{\mathit{out}}$] (b) at (5,0) {};
+  \draw[-{Stealth}] (a) -- node[below] {$c(v)$} (b);
+  \foreach \a in {150,180,210} \draw[-{Stealth}] ($(a)+(\a:0.9)$) -- (a);
+  \foreach \a in {30,0,-30} \draw[-{Stealth}] (b) -- ($(b)+(\a:0.9)$);
+\end{tikzpicture}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{--}
+\begin{tresc}
+Rozważmy algorytm do znajdowania maksymalnego przepływu oparty o metodę Forda-Fulkersona, w którym w każdej iteracji
+poszukiwana jest ścieżka powiększająca, która ma największą przepustowość residualną.
+Pokaż jak znaleźć taką ścieżkę oraz pokaż, że w przypadku całkowitych przepustowości krawędzi, złożoność Twojego
+algorytmu jest nie gorsza niż $O(VE \log V \log|f| + E^2 \log|f|)$, gdzie $|f|$ to wartość maksymalnego przepływu.
+
+Wskazówka: Rozważ zastosowanie algorytmu Dijkstry, ogranicz liczbę iteracji i przeanalizuj jaka może być co najwyżej
+wartość ścieżki powiększającej w $i$-tej iteracji algorytmu.
+\end{tresc}
+
+\rozwcw
+\textbf{1. Jak znaleźć taką ścieżkę} -- zmodyfikowanym algorytmem Dijkstry. Dla ścieżki $P$ niech
+$f(P) = \min_{e \in P} c_f(e)$ (wąskie gardło). Chcemy $\max_P \min_{e \in P} c_f(e)$. Dijkstra działa, bo
+\[
+  f(s) = \infty, \qquad f(P \cup u) \le f(P), \qquad f(P) = f(Q) \implies f(P \cup u) \le f(Q \cup u)
+\]
+-- rozszerzanie ścieżki nie poprawia jej wartości (monotoniczność, tak jak dla sum dodatnich wag). W kolejce priorytetowej
+wyciągamy wierzchołek o największym wąskim gardle. Z kopcem Fibonacciego: $O(E + V \log V)$.
+
+\textbf{2. Liczba iteracji.} Niech $G$ -- graf, $f$ -- aktualny przepływ, $f^*$ -- optymalny, $f' = f^* - f$ to maksymalny
+przepływ w sieci residualnej $G_f$, a $e$ -- wąskie gardło na znalezionej ścieżce.
+
+\begin{lemat}
+$c_f(e) \ge \frac{|f'|}{E}$.
+\end{lemat}
+\begin{proof}
+Niech $S$ -- wierzchołki osiągalne w $G_f$ z $s$ krawędziami o przepustowości większej niż $c_f(e)$, $T = V \setminus S$.
+Ponieważ $e$ jest wąskim gardłem najlepszej ścieżki, to $t \in T$. Każda krawędź z $S$ do $T$ ma przepustowość
+$\le c_f(e)$, więc $\|S, T\| \le c_f(e) \cdot E$. Z twierdzenia o maksymalnym przepływie i minimalnym przekroju
+$\|S, T\| \ge |f'|$.
+\end{proof}
+
+Zatem po każdej iteracji wartość pozostałego przepływu spada co najmniej o czynnik $(1 - \frac1E)$:
+\[
+  f'_0 = |f^*|, \qquad f'_i \le \left(1 - \frac1E\right) f'_{i-1} \le \ldots \le \left(1 - \frac1E\right)^i |f^*| .
+\]
+Po $E \ln|f^*|$ iteracjach $f' \le \left(1 - \frac1E\right)^{E \ln|f^*|} |f^*| < e^{-\ln|f^*|}|f^*| = 1$, więc przy
+całkowitych przepustowościach $f' = 0$ i przepływ jest maksymalny. Łącznie
+\[
+  O\big(E \log|f^*| \cdot (E + V \log V)\big) = O\big(E^2 \log|f| + VE \log V \log|f|\big).
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{--}
+\begin{tresc}
+Rozważ (dopracuj szczegóły i przeanalizuj) przyspieszenie powyższego algorytmu w następujący sposób: w każdym kroku
+zamiast poszukiwać najcięższej ścieżki powiększającej zadowalamy się jej 2-aproksymacją.
+
+Wskazówka: To zadanie można rozwiązać nie rozwiązując poprzedniego zadania. Niech wszystkie przepustowości krawędzi nie
+przekraczają $M = 2^k$. Spróbuj w każdym kroku skupiać się na znalezieniu ścieżki powiększającej o przepustowości residualnej
+co najmniej $\{2^0, 2^1, 2^2, \ldots, 2^k\}$.
+\end{tresc}
+
+\rozwcw
+(\emph{Capacity scaling}.) Bierzemy jakieś $k$ takie, że $2^k \le c(e) - f(e)$ dla największej krawędzi, i szukamy ścieżek
+powiększających, korzystając tylko z krawędzi o residualnej przepustowości $\ge 2^k$ (zwykłym BFS-em). Gdy ich zabraknie,
+puszczamy algorytm dla kolejnego $k - 1$, \ldots, $0$. Każda znaleziona ścieżka jest 2-aproksymacją najcięższej
+(w fazie $k$ nie ma ścieżki o wąskim gardle $\ge 2^{k+1}$).
+
+Niech $f_k$ -- przepływ po $k$-tej fazie, $f^*$ -- OPT.
+\begin{lemat}
+$|f^*| \le |f_k| + m \cdot 2^k$ (analogicznie jak w zad.~4: po fazie $k$ przekrój z wierzchołków osiągalnych krawędziami
+$\ge 2^k$ ma wszystkie krawędzie residualne $< 2^k$).
+\end{lemat}
+W fazie $k - 1$ każda ścieżka zwiększa przepływ o $\ge 2^{k-1}$, a do zdobycia zostało $\le m 2^k$, więc faza ma
+$\le 2m$ ścieżek. Faz jest $O(\log|f^*|)$, więc złożoność to $O\big(\log|f^*| \cdot E(V + E)\big)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{--}
+\begin{tresc}
+Zaproponuj algorytmy, które weryfikują czy dana sieć przepływowa z ustalonym źródłem i ujściem:
+(a) ma unikalny maksymalny przepływ, (b) ma unikalne minimalne cięcie.
+\end{tresc}
+
+\textbf{(a)} Znajdujemy dowolny maksymalny przepływ $f$. Jeżeli w sieci residualnej $G_f$ jest cykl, to przepływ nie jest
+unikalny: przepuszczenie wzdłuż cyklu (cykl + flow to flow) daje inny przepływ o tej samej wartości. Liczą się tylko cykle
+,,prawdziwe'' -- bez trywialnych cykli długości 2 złożonych z krawędzi i jej odwrotności dla tej samej krawędzi grafu.
+Na odwrót, różnica dwóch maksymalnych przepływów to cyrkulacja, która rozkłada się na cykle w $G_f$. Wystarczy więc
+sprawdzić (DFS-em), czy w sieci residualnej istnieje taki cykl.
+
+\rozwcw
+Dla całkowitych: szukamy max flow, sprawdzamy, czy istnieje inny: przechodzimy po krawędziach z flow, zmniejszamy każdej
+po kolei przepustowość o 1 i szukamy flow -- jeśli wartość się nie zmieniła, to istnieje inny. Dodatkowo musimy sprawdzić,
+czy nie istnieje niecałkowity max flow -- wtedy sprawdzamy jak wyżej, czy w sieci residualnej istnieje cykl.
+
+\textbf{(b)} Wszystkie minimalne cięcia są na przepływie ,,ścianami''. Idziemy BFS-em od $s$ w sieci residualnej,
+dopóki nie napotkamy ,,ściany'' (krawędzi o residualnej przepustowości 0) -- otrzymujemy zbiór $S$, to jest pierwsze
+minimalne cięcie. To samo robimy z drugiej strony, od $t$ po odwróconych krawędziach -- dostajemy $T$.
+Jeżeli $S \cup T \neq V$, to mamy jeszcze inne minimalne cięcie (np.\ $S \cup \{v\}$ dla domknięcia wierzchołka spoza
+$S \cup T$); w przeciwnym razie minimalne cięcie jest unikalne.
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{X}
+\begin{tresc}
+Pokaż przykłady sieci przepływowych, w których:
+(a) istnieje unikalny maksymalny przepływ, ale wiele różnych minimalnych przekrojów,
+(b) istnieje unikalny minimalny przekrój, ale wiele różnych maksymalnych przepływów.
+\end{tresc}
+
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}, >={Stealth}]
+  \node at (-0.8,0) {(a)};
+  \node[v, label=below:$s$] (s) at (0,0) {}; \node[v] (a) at (1.5,0) {}; \node[v] (b) at (3,0) {}; \node[v, label=below:$t$] (t) at (4.5,0) {};
+  \draw[->] (s) -- node[above] {1} (a); \draw[->] (a) -- node[above] {1} (b); \draw[->] (b) -- node[above] {1} (t);
+  \foreach \x in {0.75,2.25,3.75} \draw[green!60!black, dashed] (\x,-0.4) -- (\x,0.4);
+  \begin{scope}[xshift=7cm]
+  \node at (-0.8,0) {(b)};
+  \node[v, label=below:$s$] (s2) at (0,0) {}; \node[v] (x) at (2,0) {}; \node[v, label=below:$t$] (t2) at (3.5,0) {};
+  \foreach \y/\n in {0.7/a,0/b,-0.7/c} { \node[v] (m\n) at (1,\y) {}; \draw[->] (s2) -- (m\n); \draw[->] (m\n) -- (x); }
+  \draw[->] (x) -- node[above] {1} (t2);
+  \draw[green!60!black, dashed] (2.75,-0.4) -- (2.75,0.4);
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{(a)} Ścieżka $s \to \cdot \to \cdot \to t$ o przepustowościach 1: przepływ jest jeden (1 na każdej krawędzi),
+a każda z 3 krawędzi jest minimalnym przekrojem.
+
+\textbf{(b)} Z $s$ do wierzchołka $x$ prowadzi wiele równoległych ścieżek o przepustowości 1, a $x \to t$ ma przepustowość 1.
+Jedynym minimalnym przekrojem jest krawędź $x \to t$, a jednostkę przepływu możemy puścić dowolną ze ścieżek.
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{X}
+\begin{tresc}
+Pokaż jak w sieci przepływowej z całkowitymi przepustowościami utrzymywać maksymalny przepływ i obsługiwać,
+w czasie $O(V + E)$, następujące operacje:
+(a) zwiększ przepustowość między wierzchołkami $u, v$ o 1,
+(b) zmniejsz przepustowość między wierzchołkami $u, v$ o 1.
+\end{tresc}
+
+\textbf{(a)} Maksymalny przepływ może wzrosnąć co najwyżej o 1. Zwiększamy $c(u, v)$ i puszczamy jedno wyszukiwanie
+ścieżki powiększającej (BFS) -- $O(V + E)$.
+
+\textbf{(b)} Jeżeli $f(u, v) < c(u, v)$, to nic nie trzeba robić. W przeciwnym razie puszczamy ścieżkę ,,pomniejszającą'',
+czyli powiększającą od $t$ do $s$ przez krawędź $(v, u)$: szukamy ścieżki $s \leadsto u$ i $v \leadsto t$ po krawędziach
+z dodatnim przepływem i zmniejszamy na ścieżce $s \leadsto u \to v \leadsto t$ przepływ o 1. Teraz możemy zmniejszyć
+$c(u, v)$ o 1. Na koniec szukamy jeszcze jednej ścieżki powiększającej (może przepływ da się odbudować inną drogą).
+Wszystko to kilka przeszukań grafu, czyli $O(V + E)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{X}
+\begin{tresc}
+Rozważ narzucający się błędny algorytm zachłanny do problemu maksymalnego przepływu, w którym zamiast utrzymywać
+sieć residualną, nasycone krawędzie są na zawsze usuwane z grafu.
+Pokaż, że ten algorytm nie jest nawet żadną aproksymacją o stałym współczynniku.
+
+Pytanie bonusowe: A co, gdyby przepustowości wszystkich krawędzi były równe 1?
+\end{tresc}
+
+Kontrprzykład działa nawet dla przepustowości równych 1 (czyli odpowiada też na pytanie bonusowe).
+Bierzemy $k$ rozłącznych ścieżek $s \to x_i \to y_i \to t$ oraz krawędzie ,,zygzaka'' $y_i \to x_{i+1}$.
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}, >={Stealth}]
+  \node[v, label=left:$s$] (s) at (0,-1.5) {}; \node[v, label=right:$t$] (t) at (5,-1.5) {};
+  \foreach \i in {1,2,3,4} {
+    \node[v, label={[font=\scriptsize]above:$x_\i$}] (x\i) at (1.8,-\i+1) {};
+    \node[v, label={[font=\scriptsize]above:$y_\i$}] (y\i) at (3.2,-\i+1) {};
+    \draw[->] (s) -- (x\i); \draw[->] (x\i) -- (y\i); \draw[->] (y\i) -- (t);
+  }
+  \foreach \i/\j in {1/2,2/3,3/4} \draw[->, red, thick] (y\i) -- (x\j);
+  \draw[->, red, thick] (s) -- (x1); \draw[->, red, thick] (x1) -- (y1); \draw[->, red, thick] (x2) -- (y2);
+  \draw[->, red, thick] (x3) -- (y3); \draw[->, red, thick] (x4) -- (y4); \draw[->, red, thick] (y4) -- (t);
+\end{tikzpicture}
+\end{center}
+$\mathrm{OPT} = k$ (ścieżki $s \to x_i \to y_i \to t$). Algorytm zachłanny może jednak wybrać (czerwoną) ścieżkę
+$s \to x_1 \to y_1 \to x_2 \to y_2 \to \ldots \to x_k \to y_k \to t$ i usunąć jej krawędzie -- wtedy wszystkie krawędzie
+$x_i \to y_i$ znikają i nie ma już żadnej ścieżki z $s$ do $t$. Wynik to 1 przy $\mathrm{OPT} = k$, więc stosunek jest
+nieograniczony.
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+Mówimy, że graf (nieskierowany) jest $k$-spójny (krawędziowo), jeżeli istnieje w nim podzbiór $k$-krawędziowy, po którego
+usunięciu graf przestaje być spójny, zaś nie istnieje żaden taki podzbiór $(k-1)$-krawędziowy.
+Zaproponuj algorytm do wyznaczania spójności krawędziowej (wartości $k$).
+\end{tresc}
+
+Z twierdzenia Mengera minimalna liczba krawędzi rozdzielających $s$ i $t$ jest równa maksymalnemu przepływowi z $s$ do $t$
+przy przepustowościach 1 (każda krawędź nieskierowana jako dwie skierowane). Ustalamy dowolny wierzchołek $s$ -- po
+jednej stronie minimalnego cięcia na pewno leży $s$, a po drugiej jakiś $t$. Zatem dla każdego wierzchołka ujścia $t \neq s$
+puszczamy flow i bierzemy minimum: $n - 1$ przepływów.
+
+Problem ten to \emph{global min-cut}, który można też rozwiązać bezpośrednio algorytmem Stoera--Wagnera (algorytm na cięcie
+bez wyróżnionego $s$ i $t$) w czasie $O(VE + V^2 \log V)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{X$\sim$}
+\begin{tresc}
+Pokaż, że dowolny $(s, t)$-przepływ może być przedstawiony jako dodatnia kombinacja liniowa co najwyżej $m$ skierowanych
+$(s, t)$-ścieżek oraz skierowanych cykli.
+\end{tresc}
+
+\rozwcw
+Najpierw zakładamy całkowitoliczbowość.
+\begin{enumerate}
+  \item W niezerowym przepływie istnieje ścieżka z $s$ do $t$ albo cykl. Dowód: krawędź $u \to v$ z przepływem $f(e)$ możemy
+        zamienić na $f(e)$ krawędzi o przepływie 1, a do $s$ i $t$ dodać krawędzie $t \to s$ uzupełniające przepływ.
+        Wtedy z prawa Kirchhoffa wszystkie wierzchołki mają $\mathrm{indeg}(v) = \mathrm{outdeg}(v)$, więc graf jest
+        eulerowski i rozkłada się na cykle.
+  \item Cykle, które korzystają z nowych krawędzi $t \to s$, zamieniamy na ścieżki $s \leadsto t$, pozostałe są cyklami
+        przepływu.
+  \item Teraz wykażmy, że tych cykli i ścieżek jest nie za dużo: weźmy takie $T$ (ścieżkę lub cykl), że korzysta ono
+        z krawędzi o najmniejszej wartości, i wyrzućmy je z grafu z wagą tej wartości -- co najmniej jedna krawędź się
+        wyzeruje. Każdy krok zeruje krawędź, więc składników jest $\le m$.
+\end{enumerate}
+Dla rzeczywistych -- analogicznie, po prostu bez tego triku z rozbijaniem krawędzi; rozbijamy graf indukcyjnie (zawsze
+istnieje ścieżka lub cykl po krawędziach z dodatnim przepływem, bo z prawa Kirchhoffa w każdy wierzchołek poza $s, t$,
+który ma wpływający przepływ, coś też wypływa).
+
+%-------------------------------------------------------------------------------
+\zadanie{12}{X}
+\begin{tresc}
+Rozłącznym pokryciem ścieżkowym skierowanego grafu $G$ nazywamy zbiór skierowanych ścieżek, że każdy wierzchołek $G$
+leży na dokładnie jednej ścieżce. Rozważamy problem znalezienia rozłącznego pokrycia ścieżkowego zawierającego jak
+najmniej ścieżek. Pokaż, że jest to problem NP-trudny. Pokaż wielomianowy algorytm dla przypadku, w którym $G$ jest
+acykliczny.
+\end{tresc}
+
+\textbf{NP-trudność.} Ścieżka Hamiltona jest NP-trudna, a graf ma ścieżkę Hamiltona wtedy i tylko wtedy, gdy ma pokrycie
+złożone z 1 ścieżki. Gdybyśmy umieli znaleźć minimalne pokrycie i nie znaleźlibyśmy jednej ścieżki, to ścieżka Hamiltona
+nie istnieje, w~p.p.\ istnieje.
+
+\textbf{Graf acykliczny} (CLRS, problem 26-2). Rozbijamy każdy wierzchołek $v$ na ,,wierzchołek wychodzący'' $v_{\mathit{out}}$
+i ,,wierzchołek wchodzący'' $v_{\mathit{in}}$. Przepisujemy krawędzie z grafu adekwatnie: $u \to v$ staje się
+$u_{\mathit{out}} \to v_{\mathit{in}}$. Źródło łączy się ze wszystkimi wierzchołkami wychodzącymi, a ujście ze
+wszystkimi wchodzącymi (przepustowości 1). Maksymalny przepływ to największe skojarzenie $M$ w tym grafie dwudzielnym:
+każda krawędź skojarzenia skleja dwa wierzchołki w jedną ścieżkę (każdy wierzchołek ma co najwyżej jednego następnika
+i poprzednika, a acykliczność gwarantuje, że nie powstaną cykle). Liczba ścieżek to $n - |M|$.
+
+%-------------------------------------------------------------------------------
+\zadanie{13}{--}
+\begin{tresc}
+Dany jest graf $G$. Każda krawędź tego grafu może być jedno- lub dwukierunkowa.
+Zaproponuj algorytm, który znajduje cykl Eulera w $G$. Każda (nieważne czy jedno- czy dwukierunkowa) krawędź powinna
+być odwiedzona dokładnie jeden raz.
+
+Wskazówka: Rozważ zastosowanie przepływów. Sieć przepływowa tworzona na podstawie $G$ nie musi wcale wyglądać dokładnie
+tak samo jak $G$.
+\end{tresc}
+
+\rozwcw
+Chcemy tak skierować krawędzie dwukierunkowe, aby wszędzie $\mathrm{indeg}(v) = \mathrm{outdeg}(v)$; wtedy mamy już algorytm
+na cykl Eulera w takim (skierowanym) grafie. Zbudujmy taki przepływ:
+\begin{itemize}
+  \item źródło łączy się z każdą krawędzią dwukierunkową $\{u, v\}$ (jako wierzchołkiem sieci) z przepustowością 1;
+  \item wierzchołek $\{u, v\}$ łączy się z wierzchołkami $u$ i $v$ z przepustowością 1 -- jednostka przepływu do $v$
+        oznacza skierowanie krawędzi jako $(u, v)$, czyli zwiększenie stopnia wejściowego $v$;
+  \item każdy wierzchołek $v$ łączy się z ujściem z przepustowością $k_v$ -- ile wchodzących do $v$ krawędzi jeszcze
+        potrzebujemy: $k_v = \frac{\deg(v)}{2} - \mathrm{indeg}_{\mathit{skier}}(v)$
+        (gdzie $\deg$ liczy wszystkie krawędzie incydentne, a $\mathrm{indeg}_{\mathit{skier}}$ -- skierowane wchodzące).
+\end{itemize}
+Zbiera to wszystkie wierzchołki z $v$ na drugim miejscu krawędzi. Skierowanie istnieje wtedy i tylko wtedy, gdy wszystkie
+$k_v$ są nieujemnymi liczbami całkowitymi i maksymalny przepływ nasyca wszystkie krawędzie ze źródła (jego wartość równa się
+liczbie krawędzi dwukierunkowych). Wtedy (dla spójnego grafu) uruchamiamy zwykły algorytm na cykl Eulera w grafie skierowanym.

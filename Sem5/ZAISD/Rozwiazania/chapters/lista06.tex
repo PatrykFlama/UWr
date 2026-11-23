@@ -1,0 +1,343 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 233-253.
+
+\begin{center}
+\begin{tabular}{|*{10}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\ \hline
+X & X & $\sim$? & X & P & -- & ? & -- & -- & X \\ \hline
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Wyraź problem najkrótszej ścieżki między wierzchołkami $s$ i $t$ jako program liniowy.
+\end{tresc}
+
+\textbf{Wersja I (przepływowa).} $x_{u,v}$ -- czy bierzemy krawędź $(u, v)$ do ścieżki, czy nie (w relaksacji $x_{u,v} \ge 0$):
+\begin{align*}
+  \min\ & \sum_{(u,v) \in E} w(u, v)\, x_{u,v} \\
+  & \sum_{v} x_{s,v} = 1, \qquad \sum_{v} x_{v,t} = 1, \\
+  & \sum_{v} x_{u,v} - x_{v,u} = 0 \qquad \forall_{u \neq s, t}.
+\end{align*}
+Jest to program przepływu jednej jednostki z $s$ do $t$ o minimalnym koszcie; jego macierz jest całkowicie unimodularna
+(zad.~10), więc istnieje całkowitoliczbowe rozwiązanie optymalne.
+
+\textbf{Wersja II (odległościowa).} $d_v$ -- najmniejszy dystans do $v$:
+\begin{align*}
+  \max\ & d_t \\
+  & d_v \le d_u + w(u, v) \qquad \forall_{(u,v) \in E}, \\
+  & d_s = 0 .
+\end{align*}
+Maksymalizujemy, bo ograniczenie od góry (nierówność trójkąta) daje nam to, że $d_t$ nie przekroczy długości żadnej ścieżki,
+a najkrótsza ścieżka jest osiągalna. Jest to program dualny do wersji I.
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Udowodnij, że już znajdowanie dowolnego dopuszczalnego rozwiązania (niekoniecznie optymalnego) dla programu całkowitoliczbowego
+jest problemem NP-trudnym.
+
+Wskazówka: Znajdź jakiś dobry (decyzyjny) problem NP-trudny.
+\end{tresc}
+
+Pierwszy pomysł: program dla komiwojażera ($x_{ij}$ -- użycie krawędzi, $d_{ij}$ -- waga):
+$\min \sum d_{ij} x_{ij}$, $\forall_i \sum_{j \ne i} x_{ij} = 2$, $\forall_{V' \subset V} \sum_{v \in V', u \notin V'} x_{vu} \ge 2$ --
+dowolne rozwiązanie dopuszczalne to cykl Hamiltona (przy $x_{ij} = 0$ dla nieistniejących krawędzi). Ale program ma
+wykładniczo wiele ograniczeń, więc lepiej:
+
+\textbf{Kolorowanie grafu $k$ kolorami.} $x_{v,i} = 1$ -- kolorujemy $v$ na $i$, $0$ -- nie.
+\begin{align*}
+  & \sum_{i=1}^{k} x_{v,i} = 1 && \forall_v \quad \text{(1 kolor na wierzchołek)}, \\
+  & x_{u,i} + x_{v,i} \le 1 && \forall_i\ \forall_{v}\ \forall_{u \in N(v)} \quad \text{(sąsiedzi mają różne kolory)}, \\
+  & x_{v,i} \in \{0, 1\}.
+\end{align*}
+Program ma wielomianowy rozmiar i dopuszczalne rozwiązanie istnieje wtedy i tylko wtedy, gdy graf jest $k$-kolorowalny
+(np.\ 3-kolorowalność jest NP-zupełna). Zatem znalezienie dowolnego rozwiązania dopuszczalnego jest NP-trudne.
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{$\sim$?}
+\begin{tresc}
+Rozważmy program liniowy o $n$ zmiennych oraz $m$ warunkach, który nie ma dopuszczalnego rozwiązania.
+Pokaż, że istnieje podzbiór co najwyżej $n + 1$ sprzecznych warunków (warunków, dla których nie istnieje żadne dopuszczalne
+rozwiązanie).
+\end{tresc}
+
+Mamy $n$-wymiarową przestrzeń i $m$ nierówności liniowych ($m > n$). Intuicja: w $n$-wymiarowej przestrzeni potrzebujemy co
+najwyżej $n$ (liniowo niezależnych) warunków, aby określić punkt w przestrzeni -- wtedy fakt, że co najwyżej $n + 1$ warunków
+potrzeba, aby uzyskać sprzeczność, jest naturalny.
+
+\rozwcw
+Twierdzenie: nie istnieje rozwiązanie $\Rightarrow$ $\exists_{I \subseteq \{1, \ldots, m\}}$, $|I| \le n + 1$, takie że warunki z~$I$
+nie mają rozwiązania. Każdy warunek wyznacza półprzestrzeń
+\[
+  X_i = \Big\{ x : \sum_j a_{ij} x_j \le b_i \Big\} \quad\leftarrow\ \text{zbiór wypukły}.
+\]
+\[
+  \bigcap_{i=1}^{m} X_i = \emptyset \implies \exists_{I \subseteq \{1, \ldots, m\},\ |I| \le n + 1} \ \bigcap_{i \in I} X_i = \emptyset ,
+\]
+a to jest kontrapozycja twierdzenia Helly'ego (jeśli każde $n + 1$ zbiorów wypukłych w $\mathbb{R}^n$ ma niepuste przecięcie,
+to wszystkie mają niepuste przecięcie).
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{X}
+\begin{tresc}
+Niech $M$ to macierz liczb rzeczywistych o wymiarach $(m+1) \times n$, zaś $g$ to wektor liczb rzeczywistych wymiaru $m + 1$.
+Pokaż, że dokładnie jedno z poniższych jest prawdziwe:
+\begin{itemize}
+  \item istnieje $v \in \mathbb{R}^n$, że $Mv \le g$,
+  \item istnieje $w \in \mathbb{R}^{m+1}$, że $w \ge 0$, $w^T M = 0$ oraz $w^T g < 0$.
+\end{itemize}
+Wskazówka: Powyższe nazywa się \emph{Farkas's lemma}. A zadanie pojawia się tutaj tylko dlatego, że być może przydaje się
+w rozwiązaniu zadania poniżej.
+\end{tresc}
+
+\textbf{Najpierw ,,standardowy'' lemat Farkasa.} Zachodzi dokładnie jedno z:
+\begin{enumerate}
+  \item $\exists_{x \in \mathbb{R}^n}$ takie, że $Ax = b \wedge x \ge 0$,
+  \item $\exists_{y}$ takie, że $A^T y \ge 0 \wedge b^T y < 0$.
+\end{enumerate}
+Niech $A = [v_1\ v_2\ \ldots\ v_n]$ (kolumny). Wtedy $Ax$ to dodatnia kombinacja liniowa wektorów $v_i$, więc jeśli $b$ jest
+w stożku wytyczonym przez $v_i$, to $\exists x$:
+\[
+  \mathrm{cone}(A) = \Big\{ \sum_{i=1}^{n} x_i v_i : x_i \ge 0 \Big\}.
+\]
+Z drugiej strony $A^T y \ge 0 \iff v_i^T y \ge 0$ dla wszystkich $i$. Równanie $x^T y = 0$ to hiperpłaszczyzna prostopadła
+do $y$, więc $v_i^T y \ge 0$ oznacza, że wszystkie wektory $v_i$ są po tej samej stronie płaszczyzny, a $b^T y < 0$ -- że $b$
+jest po drugiej stronie. Zatem $\exists y \iff$ istnieje płaszczyzna oddzielająca $b$ od stożka, czyli
+$b \notin \mathrm{cone}(A)$ (stożek jest domknięty i wypukły, więc dla $b$ spoza niego taka płaszczyzna istnieje).
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, >={Stealth}]
+  \fill[red!10] (0,0) -- (3,0.5) -- (2,2.6) -- cycle;
+  \draw[->] (0,0) -- (3,0.5) node[right] {$v_1$};
+  \draw[->] (0,0) -- (2,2.6) node[above] {$v_2$};
+  \draw[blue!70!black] (-1.5,1.2) -- (1.5,-1.2) node[right] {$y^T x = 0$};
+  \fill (2,1.3) circle (1.5pt) node[right] {$b$};
+  \fill (-0.8,-1) circle (1.5pt) node[left] {$b'$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Wersja z zadania} sprowadza się do standardowej. Rozważmy układ
+\[
+  \begin{pmatrix} M & -M & I \end{pmatrix} \begin{pmatrix} x^+ \\ x^- \\ s \end{pmatrix} = g, \qquad
+  \begin{pmatrix} x^+ \\ x^- \\ s \end{pmatrix} \ge 0 ,
+\]
+gdzie $s$ to zmienne luzu (ile miejsca zostało w każdym warunku). Jest on równoważny $Mv \le g$: z rozwiązania $v$ budujemy
+$x^+ = \max(v, 0)$, $x^- = -\min(v, 0)$, $s = g - Mv$, a z rozwiązania $(x^+, x^-, s)$ dostajemy $v = x^+ - x^-$.
+Standardowy lemat Farkasa daje dokładnie jedno z: powyższy układ ma rozwiązanie, albo istnieje $y$ z
+\[
+  y^T \begin{pmatrix} M & -M & I \end{pmatrix} \ge 0, \quad y^T g < 0 .
+\]
+Ponieważ $y^T M \ge 0$ i $-y^T M \ge 0$ daje $y^T M = 0$, a $y^T I \ge 0$ daje $y \ge 0$, jest to dokładnie drugi warunek
+(z $w = y$).
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{P}
+\begin{tresc}
+Rozważmy program liniowy (prymalny) w postaci standardowej oraz program dualny do niego. Załóżmy, że te programy mają jakieś
+rozwiązanie dopuszczalne oraz nie mają dopuszczalnych rozwiązań nieskończonych.
+Niech $x^*$ to rozwiązanie optymalne programu prymalnego, zaś $y^*$ to rozwiązanie optymalne programu dualnego.
+Pokaż, że wartości funkcji celu osiągane przez $x^*$ oraz $y^*$ są sobie równe.
+
+Wskazówka: Powyższe nazywa się \emph{silne twierdzenie o dualności}. Sensowne rozwiązanie znajduje się w CLRS w rozdziale
+o programowaniu liniowym.
+\end{tresc}
+
+\textbf{Definicja.}
+\begin{center}
+\begin{tabular}{rcl}
+  \textbf{prymalny} & & \textbf{dualny} \\
+  $\max \sum_j c_j x_j$ & $\to$ & $\min \sum_i b_i y_i$ \\
+  $\forall_i\ \sum_j a_{ij} x_j \le b_i$ & $\to$ & $\forall_j\ \sum_i a_{ij} y_i \ge c_j$ \\
+  $\forall_j\ x_j \ge 0$ & $\to$ & $\forall_i\ y_i \ge 0$
+\end{tabular}
+\end{center}
+Program dualny do dualnego jest programem prymalnym. Słaba dualność (CLRS, lemat 29.1): dla dowolnych rozwiązań dopuszczalnych
+$c^T x \le x^T A^T y \le b^T y$.
+
+\textbf{Dowód} (CLRS, tw.~29.4). Niech $\mu = b^T y^*$. Dodajmy do programu prymalnego warunek, że funkcja celu wynosi co najmniej $\mu$
+(\emph{augmented primal}):
+\[
+  Ax \le b, \quad c^T x \ge \mu \qquad\iff\qquad \begin{pmatrix} A \\ -c^T \end{pmatrix} x \le \begin{pmatrix} b \\ -\mu \end{pmatrix}.
+\]
+Jeżeli ma on rozwiązanie dopuszczalne $\bar x$, to $\bar x$ jest dopuszczalne dla oryginalnego programu i ma wartość $\ge \mu$,
+a ze słabej dualności $\le \mu$ -- twierdzenie jest udowodnione. Załóżmy więc nie wprost, że nie ma rozwiązania. Z lematu
+Farkasa (zad.~4) z $M = \binom{A}{-c^T}$, $g = \binom{b}{-\mu}$ istnieje $w = \binom{\bar y}{\lambda} \ge 0$ takie, że
+\[
+  \bar y^T A - \lambda c^T = 0, \qquad \bar y^T b - \lambda \mu < 0 .
+\]
+\begin{itemize}
+  \item \textbf{$\lambda = 0$:} wtedy $\bar y^T A = 0$ i $\bar y^T b < 0$. Dla $y' = y^* + \varepsilon \bar y$ ($\varepsilon > 0$):
+        $y'^T A = y^{*T} A \ge c^T$, więc $y'$ jest dopuszczalne, a $b^T y' = b^T y^* + \varepsilon b^T \bar y < b^T y^*$ --
+        sprzeczność z optymalnością $y^*$.
+  \item \textbf{$\lambda > 0$:} dzielimy przez $\lambda$ i bierzemy $y' = \bar y / \lambda$: $y'^T A = c^T$ oraz $y'^T b < \mu$,
+        czyli $y'$ jest dopuszczalnym rozwiązaniem dualnym o wartości ostro mniejszej niż $\mu$ -- sprzeczność.
+\end{itemize}
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{--}
+\begin{tresc}
+W algorytmie simplex (na rozwiązywanie programów liniowych w postaci standardowej) podanym na wykładzie poruszyliśmy problem
+ewentualności zacyklenia się algorytmu, który mógłby wpadać w nieskończoną pętlę przechodząc po różnych podzbiorach zmiennych
+bazowych bez zwiększania wartości funkcji celu.
+
+Reguła Blanda polega na tym, żeby na zmienną $x_j$ do podwyższania wartości wybrać tę o najmniejszym indeksie, która występuje
+w funkcji celu ze współczynnikiem dodatnim. Następnie wśród zmiennych ,,luzu'' (wynikających z nierówności w programie liniowym)
+wyszukuje się $x_i$, która spadłaby do zera najwcześniej przy zwiększaniu $x_j$ (dla której najmniejszy przyrost $x_j$
+spowodowałby wyzerowanie $x_i$). Ewentualne remisy rozstrzygane są na korzyść mniejszych indeksów $j$.
+
+Uzasadnij, że reguła Blanda zawsze prowadzi do zakończenia algorytmu simplex w skończonym czasie.
+\end{tresc}
+
+\begin{uzup}
+Baz jest skończenie wiele, a wartość funkcji celu nie maleje, więc wystarczy pokazać, że nie da się zapętlić przy stałej
+wartości funkcji celu. Załóżmy nie wprost, że algorytm wpadł w cykl baz. Niech $t$ będzie największym indeksem zmiennej, która w tym cyklu
+wchodzi i wychodzi z bazy (,,niestabilnej''). Rozważmy moment, w którym $x_t$ opuszcza bazę, a wchodzi $x_s$, oraz moment,
+w którym $x_t$ wraca do bazy. W drugim momencie $x_t$ ma dodatni współczynnik w funkcji celu, a wszystkie mniejsze niestabilne
+zmienne mają niedodatnie (reguła najmniejszego indeksu). Porównując dwa zapisy funkcji celu (różnią się o kombinację wierszy
+tabeli z pierwszego momentu) dostajemy, że pewna niestabilna zmienna $x_r$, $r < t$, była w pierwszym momencie kandydatem do
+wyjścia z bazy z remisem z $x_t$ -- a reguła wybrałaby wtedy $x_r$ zamiast $x_t$. Sprzeczność, więc cykl nie istnieje.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{?}
+\begin{tresc}
+Zaprezentuj złośliwy przykład, w którym zastosowanie algorytmu simplex z regułą Blanda prowadzi do czasu wykładniczego.
+
+Wskazówka: Klee-Minty cube.
+\end{tresc}
+
+Program liniowy Klee i Minty'ego:
+\begin{align*}
+  \max\ & 2^{n-1} x_1 + 2^{n-2} x_2 + \ldots + 2 x_{n-1} + x_n \\
+  \text{p.w.}\ & x_1 \le 5 \\
+  & 4x_1 + x_2 \le 25 \\
+  & 8x_1 + 4x_2 + x_3 \le 125 \\
+  & \quad\vdots \\
+  & 2^n x_1 + 2^{n-1} x_2 + \ldots + 4 x_{n-1} + x_n \le 5^n, \qquad x \ge 0 .
+\end{align*}
+Przy $n$ zmiennych i $n$ warunkach zbiór dopuszczalny to zdeformowana kostka z $2^n$ wierzchołkami. Startując z punktu $x = 0$,
+simplex przechodzi przez wszystkie $2^n$ wierzchołki przed dotarciem do optimum $(0, 0, \ldots, 0, 5^n)$. Inne algorytmy
+(np.\ metody punktu wewnętrznego) rozwiązują ten problem dużo szybciej, bo nie są ograniczone do chodzenia po krawędziach.
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{--}
+\begin{tresc}
+Dane są: $a \in \mathbb{R}^n$, $b \in \mathbb{R}$, $c \in \mathbb{R}^n_+$ oraz $d \in \mathbb{R}_+$.
+Jak dobrać $x \in \mathbb{R}^n$ ($x_i \ge 0$), żeby uzyskać najmniejszą możliwą wartość wyrażenia:
+\[
+  \frac{a_1 x_1 + a_2 x_2 + \ldots + a_n x_n + b}{c_1 x_1 + c_2 x_2 + \ldots + c_n x_n + d}\ ?
+\]
+\end{tresc}
+
+Pomysł: wartość $t$ jest osiągalna wtedy i tylko wtedy, gdy istnieje $x \ge 0$ z
+$(a_1 - t c_1) x_1 + \ldots + (a_n - t c_n) x_n \le td - b$, więc można wyszukiwać binarnie po $t$.
+
+\rozwcw
+Rozwiązanie z kapelusza:
+\[
+  \frac{\sum_i a_i x_i + b}{\sum_i c_i x_i + d} \ge \min\left( \min_i \frac{a_i}{c_i},\ \frac{b}{d} \right).
+\]
+Wynika to z tego, że nie da się uzyskać lepszej wartości kombinacją dodatnią ,,ułamków'' -- dla $\alpha, \beta, c, d > 0$:
+\[
+  \frac{a}{c} \le \frac{b}{d} \implies \frac{\alpha a + \beta b}{\alpha c + \beta d} \ge \frac{a}{c} ,
+\]
+(mediant leży między ułamkami). Zatem optimum to $\frac{b}{d}$ (dla $x = 0$) albo granica $\frac{a_i}{c_i}$ przy $x_i \to \infty$
+dla najlepszego $i$ (gdy $c_i = 0$ i $a_i < 0$, wyrażenie jest nieograniczone od dołu).
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{--}
+\begin{tresc}
+Dany jest nieskierowany spójny graf ważony $G$ oraz jego drzewo rozpinające $T$. Dla każdej krawędzi $e$ grafu znany jest jej
+koszt $c(e)$. Zaproponuj algorytm, który ustali nowe koszty krawędzi $c'(e)$ w taki sposób, żeby:
+\begin{itemize}
+  \item zminimalizować sumę $\sum_{e \in E} |c'(e) - c(e)|$,
+  \item $T$ było minimalnym drzewem rozpinającym $G$.
+\end{itemize}
+Wskazówka: Zastanów się nad sformułowaniem programu liniowego oraz problemu do niego dualnego. Możesz też założyć, że potrafimy
+już rozwiązywać min cost max flow lub że znamy już algorytm węgierski na znajdowanie najtańszego skojarzenia doskonałego
+(lub po prostu skojarzenia o największej wadze).
+\end{tresc}
+
+\rozwcw
+Korzystamy z tego faktu, że krawędź nie w drzewie jest najcięższa na cyklu (który tworzy z $T$) -- to też problem dualny.
+Niech $x_e = c'(e)$, a $P_e$ -- ścieżka w $T$ łącząca końce krawędzi $e \notin T$:
+\[
+  \min \sum_{e \in E} |c(e) - x_e| \qquad\text{p.w.}\qquad x_e \ge x_f \quad \forall_{e \notin T}\ \forall_{f \in P_e}.
+\]
+Pozbywamy się wartości bezwzględnej: $x_e \in \mathbb{R}$, $y_e \ge 0$,
+\[
+  \min \sum_e y_e \qquad y_e - x_e \ge -c_e, \quad x_e + y_e \ge c_e \qquad \forall_e
+\]
+(minimalizujemy $y_e$, więc $y_e = |x_e - c_e|$ -- przesuwanie $x_e$ w górę lub w dół od $c_e$ do wartości docelowej).
+
+\textbf{Konstruujemy dualny} (do prymalnego):
+\begin{align*}
+  \max\ & \sum_{e \in E} c_e (\beta_e - \alpha_e) \\
+  & \alpha_e + \beta_e \le 1, \\
+  & \beta_e - \alpha_e + \sum_{f \in P_e} \gamma_{e,f} = 0 && \forall_{e \notin T}, \\
+  & \beta_f - \alpha_f - \sum_{e : f \in P_e} \gamma_{e,f} = 0 && \forall_{f \in T}, \\
+  & \alpha, \beta, \gamma \ge 0 .
+\end{align*}
+\textbf{Interpretujemy ten program.} $\beta_i$ oraz $\alpha_i$ tworzą tak naprawdę jedną zmienną z modułem mniejszym od 1:
+$d_i = \beta_i - \alpha_i$, $d_i \in \mathbb{R}$, $|d_e| \le 1$, $\max \sum c_e d_e$, $-d_e = \sum \gamma_{e,f}$ dla $e \notin T$,
+$d_f = \sum \gamma_{e,f}$ dla $f \in T$. Wiemy, że $\gamma \ge 0$, więc oznaczmy $p_f = d_f \ge 0$ dla $f \in T$
+i $q_e = -d_e \ge 0$ dla $e \notin T$:
+\[
+  \max \sum_{f \in T} c_f p_f - \sum_{e \notin T} c_e q_e, \qquad p_f, q_e \le 1, \qquad
+  q_e = \sum_{f \in P_e} \gamma_{e,f}, \qquad p_f = \sum_{e : f \in P_e} \gamma_{e,f}.
+\]
+Podstawiając $p$ i $q$, z $w_{e,f} = c_f - c_e$:
+\[
+  \max \sum_{\substack{f \in T,\ e \notin T \\ f \in P_e}} w_{e,f}\, \gamma_{e,f}, \qquad
+  \sum_{f} \gamma_{e,f} \le 1 \ \ \forall_{e \notin T}, \qquad \sum_{e} \gamma_{e,f} \le 1 \ \ \forall_{f \in T}.
+\]
+To jest problem skojarzenia o największej wadze w grafie dwudzielnym (krawędzie drzewa $\times$ krawędzie spoza drzewa,
+$f$ i $e$ połączone, gdy $f \in P_e$, z wagą $c_f - c_e$) -- rozwiązujemy go algorytmem węgierskim, a z rozwiązania dualnego
+odczytujemy nowe koszty $c'$.
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+\emph{Minorem} macierzy $A$ nazywamy dowolną jej podmacierz uzyskaną z jakiegoś podciągu jej wierszy i jakiegoś podciągu jej kolumn.
+Macierz $A$ nazywamy \emph{całkowicie unimodularną}, gdy dowolny jej kwadratowy minor ma wyznacznik ze zbioru $\{-1, 0, 1\}$.
+Pokaż, że dla dowolnej całkowicie unimodularnej macierzy $A$ i dowolnego wektora całkowitoliczbowego $b$, istnieje całkowitoliczbowe
+rozwiązanie optymalne programu liniowego w postaci standardowej (zmaksymalizuj $c^T x$ przy zachowaniu warunków $Ax \le b$
+oraz $x \ge 0$).
+\end{tresc}
+
+Wiemy, że każda wartość w $A$ należy do $\{-1, 0, 1\}$ (minory $1 \times 1$).
+
+Z algebry liniowej: mając $B \in \mathbb{R}^{m \times m}$ oraz $i, j \in \{1, \ldots, m\}$, niech $B^{ji}$ to macierz bez kolumny $i$
+oraz wiersza $j$. Jeśli $B$ jest odwracalna, to na pozycji $ij$ w jej odwrotności jest wartość
+\[
+  (B^{-1})_{ij} = (-1)^{i+j} \frac{\det(B^{ji})}{\det(B)} .
+\]
+Więc jeśli $B$ była całkowitoliczbowa, to $B^{-1}$ też jest postaci $\frac{\text{int}}{\det(B)}$, więc jeśli
+$\det(B) = \pm 1$ (a $\neq 0$), to $B^{-1}$ też jest całkowitoliczbowa.
+
+Mamy $A \in \mathbb{R}^{m \times n}$ całkowicie unimodularną oraz $b \in \mathbb{R}^m$ całkowitoliczbowy. Udowodnimy, że wszystkie
+rozwiązania bazowe systemu $Ax = b$, $x \ge 0$ są całkowitoliczbowe. Mając bazę $B$ macierzy $A$, odpowiadające jej rozwiązanie
+$\bar x$ to
+\[
+  \bar x_B = B^{-1} b, \qquad \bar x_N = 0 ,
+\]
+a $B$ jest kwadratowym minorem $A$ o niezerowym wyznaczniku, więc $\det(B) = \pm 1$ i $\bar x$ jest całkowite.
+
+\rozwcw
+Czy simplex może nam rozwiązać to zadanie? $Ax \le b$ -- simplex tworzy większą macierz (bo jest zmienne \emph{slack}):
+\[
+  \begin{bmatrix} A & I \end{bmatrix} x = b .
+\]
+Udowodnimy, że macierz po każdym przejściu simplex'a jest nadal unimodularna. Na początku $[A\ I]$: licząc rozwinięcie Laplace'a,
+rozwijając w kolumnach z jedynką, widać, że minor jest (z dokładnością do znaku) minorem $A$, więc macierz jest unimodularna.
+Teraz widzimy, że simplex jest podobny do eliminacji Gaussa -- jak simplex obraca się przy pivotowaniu, to kolumna zmiennej
+wchodzącej staje się wektorem jednostkowym:
+\[
+  \begin{bmatrix} \ldots & 1 & \ldots & a & \ldots \end{bmatrix} \to \begin{bmatrix} \ldots & e_i & \ldots \end{bmatrix} .
+\]
+Widzimy, że minor zawierający kolumnę z tego wiersza (pivota) uwzględnił już w nim operację na wierszach, która nie zmienia
+wyznacznika (z dokładnością do znaku i dzielenia przez pivot $\pm 1$), więc teraz też jest spełniony. Co z minorami, które nie
+zawierają tego wiersza? ,,Dokładamy go'' i liczymy rozwinięciem Laplace'a takiego minora. Zatem wszystkie macierze napotkane
+przez simplex są całkowicie unimodularne, a wartości zmiennych bazowych pozostają całkowite.

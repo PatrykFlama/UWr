@@ -1,0 +1,431 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 142-172.
+
+\begin{center}
+\begin{tabular}{|*{12}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+X & X & X & X & X & $\sim$ & -- & X & X & X & -- & -- \\ \hline
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Pokaż, że problemy najmniejszego pokrycia wierzchołkowego i największego podzbioru niezależnego wierzchołków
+są równie łatwe/trudne.
+\end{tresc}
+
+\textbf{Najmniejsze pokrycie wierzchołkowe (NPW)} -- minimalny podzbiór wierzchołków pokrywający wszystkie krawędzie.
+\textbf{Największy zbiór niezależny (NZN)} -- maksymalny podzbiór wierzchołków, z których żadne dwa ze sobą nie sąsiadują.
+
+\begin{lemat}[1]
+Jeśli $A$ jest pokryciem wierzchołkowym, to $B = V \setminus A$ jest zbiorem niezależnym.
+\end{lemat}
+\begin{proof}
+Gdyby $u, v \in B$ i $uv \in E$, to krawędź $uv$ nie byłaby pokryta przez $A$.
+\end{proof}
+
+\begin{lemat}[2]
+Analogicznie, jeśli $B$ jest zbiorem niezależnym, to $A = V \setminus B$ jest pokryciem wierzchołkowym.
+\end{lemat}
+\begin{proof}
+Każda krawędź ma co najwyżej jeden koniec w $B$, więc co najmniej jeden w $A$.
+\end{proof}
+
+\begin{lemat}[1']
+Jeśli $A$ jest \emph{najmniejszym} pokryciem wierzchołkowym, to $B = V \setminus A$ jest \emph{największym} zbiorem niezależnym
+(Lemat 2' -- analogicznie).
+\end{lemat}
+\begin{proof}
+Z lematu 1 $B$ jest niezależny. Załóżmy nie wprost, że istnieje większy zbiór niezależny $B'$, $|B'| > |B|$.
+Wtedy z lematu 2 zbiór $V \setminus B'$ jest pokryciem wierzchołkowym mniejszym od $A$ -- sprzeczność.
+Czyli: jeśli istnieje mniejsze pokrycie, to istnieje większy zbiór niezależny i na odwrót.
+\end{proof}
+
+Zatem rozwiązanie jednego problemu daje w czasie liniowym rozwiązanie drugiego: $\mathrm{NPW}(G) = n - \mathrm{NZN}(G)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Na wykładzie omawialiśmy znajdowanie jądra problemu pokrycia wierzchołkowego. Z~użyciem różnych technik udało nam się
+zredukować rozmiar instancji do $\frac{2}{3}k^2$ wierzchołków. Pokaż jak, z~użyciem innych technik, można zredukować
+rozmiar instancji do $4k$ wierzchołków.
+
+Wskazówka: Rozwiązanie znajdziesz w darmowej publikacji Cygan, Fomin, Kowalik, Lokshtanov, Marx, Pilipczuk, Pilipczuk,
+Saurabh \emph{,,Parametrized algorithms''} lub w~artykule z~Delty \emph{,,Pokrycie wierzchołkowe kontratakuje''}.
+\end{tresc}
+
+Używamy \textbf{dekompozycji koronowej} (\emph{crown decomposition}). Jest to podział $V = C \cup H \cup R$, gdzie
+$C$ -- korona (\emph{crown}), $H$ -- głowa (\emph{head}), takie że:
+\begin{enumerate}
+  \item $C$ jest niepustym zbiorem niezależnym,
+  \item $N(C) \subseteq H$, czyli między $C$ a $R$ nie ma krawędzi,
+  \item istnieje skojarzenie między $H$ a $C$ nasycające całe $H$ (w szczególności $|H| \le |C|$).
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}]
+  \draw (0,0) ellipse (0.6 and 1.3); \node at (0,1.6) {$H$};
+  \draw (2.5,0) ellipse (0.6 and 1.3); \node at (2.5,1.6) {$C$};
+  \draw (-2.5,0) ellipse (0.8 and 1.3); \node at (-2.5,1.6) {$R$};
+  \foreach \y/\n in {0.8/a,0/b,-0.8/c} { \node[v] (h\n) at (0,\y) {}; \node[v] (c\n) at (2.5,\y) {}; \draw[thick] (h\n) -- (c\n); }
+  \node[v] (cd) at (2.5,-1.05) {}; \draw (hc) -- (cd); \draw (hb) -- (ca);
+  \draw (ha) -- (-2.2,0.6); \draw (hb) -- (-2.3,-0.2); \draw (hc) -- (-2.1,-0.7);
+\end{tikzpicture}
+\end{center}
+
+\begin{lemat}
+Jeśli $(C, H, R)$ jest dekompozycją koronową, to istnieje najmniejsze pokrycie wierzchołkowe zawierające całe $H$
+(i żadnego wierzchołka z $C$). Zatem $(G, k)$ można zastąpić przez $(G - (C \cup H),\ k - |H|)$.
+\end{lemat}
+\begin{proof}
+Skojarzenie $H$ w $C$ ma $|H|$ rozłącznych krawędzi, więc każde pokrycie musi zawierać co najmniej $|H|$ wierzchołków
+z $C \cup H$. Wzięcie całego $H$ pokrywa wszystkie krawędzie wychodzące z $C$ (bo $N(C) \subseteq H$) oraz wszystkie
+krawędzie z $H$ -- czyli wszystko, co mogły pokryć wierzchołki z $C \cup H$. Ponieważ $C$ nie ma krawędzi do $R$,
+wierzchołki z $C$ nie są potrzebne nigdzie indziej. Zachłanne branie $H$ jest więc nie gorsze.
+Intuicyjnie: korona $C$ może mieć krawędzie tylko do $H$, a wierzchołki z $H$ mogą być połączone z czymś jeszcze,
+więc brać je jest nie gorzej.
+\end{proof}
+
+\begin{uzup}
+\textbf{Algorytm.} Usuwamy wierzchołki izolowane. Znajdujemy (zachłannie) skojarzenie maksymalne w sensie inkluzji $M$.
+Jeśli $|M| > k$, odpowiadamy NIE. W przeciwnym razie $V(M)$ jest pokryciem rozmiaru $\le 2k$, a $I = V \setminus V(M)$
+jest zbiorem niezależnym. Jeśli $|V| > 3k$, to $|I| > k$; znajdujemy największe skojarzenie $M'$ w grafie dwudzielnym
+między $I$ a $V(M)$. Jeśli $|M'| > k$ -- odpowiedź NIE. W przeciwnym razie (z twierdzenia K\H{o}niga) istnieje pokrycie
+tego grafu dwudzielnego $X$ rozmiaru $|M'| \le k < |I|$, więc $C = I \setminus X \ne \emptyset$, $H = X \cap V(M)$
+i otrzymujemy dekompozycję koronową. Stosujemy lemat i powtarzamy. Gdy reguły przestaną działać, $|V| \le 3k \le 4k$.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{X}
+\begin{tresc}
+Dany jest graf dwudzielny $G = (A \cup B, E)$, w którym nie istnieje skojarzenie o mocy $|A|$. Pokaż jak wskazać
+podzbiór $A' \subseteq A$, którego rozmiar sąsiedztwa jest mniejszy niż $|A'|$.
+
+Wyjaśnienie: Chodzi o algorytmiczne, konstruktywne wskazanie podzbioru, który występuje w twierdzeniu Halla.
+Prawdopodobnie jest to potrzebne do dokończenia poprzedniego zadania.
+\end{tresc}
+
+Szukamy algorytmu na wskazanie podzbioru, przez który twierdzenie Halla nie zachodzi.
+
+\rozwcw
+Znajdujemy największe skojarzenie $M$ (np.\ algorytmem ścieżek powiększających). Ponieważ $|M| < |A|$, istnieje
+wierzchołek $u \in A$ nieskojarzony. Z $u$ puszczamy ,,DFS po ścieżkach naprzemiennych'': z wierzchołków $A$ idziemy
+dowolną krawędzią spoza $M$, a z wierzchołków $B$ -- krawędzią z $M$.
+\begin{itemize}
+  \item Gdyby DFS doszedł do nieskojarzonego wierzchołka $B$, to znaleźlibyśmy ścieżkę powiększającą -- sprzeczność
+        z maksymalnością $M$. Zatem każdy odwiedzony wierzchołek z $B$ jest skojarzony, a jego partner z $A$
+        też został odwiedzony.
+  \item Niech $A'$ -- odwiedzone wierzchołki z $A$, $B'$ -- odwiedzone wierzchołki z $B$. Z każdego wierzchołka $A'$
+        przechodzimy wszystkimi krawędziami, więc $N(A') = B'$.
+  \item Każdy wierzchołek z $B'$ jest skojarzony z innym wierzchołkiem z $A' \setminus \{u\}$, więc
+        $|N(A')| = |B'| = |A'| - 1 < |A'|$.
+\end{itemize}
+To jest szukany zbiór; czas jak w algorytmie na skojarzenie, $O(nm)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{X}
+\begin{tresc}
+Uzasadnij, że graf (niekoniecznie dwudzielny) $G = (V, E)$ ma skojarzenie doskonałe wtedy i tylko wtedy,
+gdy dla każdego podzbioru $S \subseteq V$ graf $G \setminus S$ ma co najwyżej $|S|$ spójnych składowych
+o nieparzystej liczbie wierzchołków.
+\end{tresc}
+
+Oznaczmy przez $o(G \setminus S)$ liczbę nieparzystych składowych; własność z zadania (warunek Tutte'a) to
+$\forall_S\ o(G \setminus S) \le |S|$.
+
+\textbf{Skojarzenie doskonałe $\Rightarrow$ warunek.} Weźmy dowolny $S$ i składowe parzyste $E_1, \ldots$ oraz nieparzyste
+$O_1, \ldots, O_{|O|}$ grafu $G \setminus S$. Załóżmy nie wprost, że $|O| > |S|$. W składowej $O_i$ jest nieparzyście
+wiele wierzchołków, więc nie da się ich skojarzyć wewnątrz -- co najmniej 1 wierzchołek z $O_i$ musi się łączyć z $S$
+(między składowymi nie ma krawędzi). Takie wierzchołki muszą być skojarzone z różnymi wierzchołkami $S$, a $S$
+ma za mało wierzchołków -- sprzeczność.
+
+\textbf{Warunek $\Rightarrow$ skojarzenie doskonałe.} Załóżmy, że warunek zachodzi, ale skojarzenia doskonałego nie ma.
+Dla $S = \emptyset$ dostajemy, że $|V|$ jest parzyste. Weźmy maksymalny (w sensie dodawania krawędzi) graf $G'$ otrzymany
+z $G$, który nadal nie ma skojarzenia doskonałego. Dodawanie krawędzi tylko łączy składowe, więc nie zwiększa liczby
+nieparzystych składowych -- warunek zachodzi też dla $G'$. Wystarczy więc pokazać sprzeczność dla $G'$.
+
+Niech $S$ -- zbiór wierzchołków stopnia $|V| - 1$ w $G'$ (połączonych ze wszystkimi).
+\begin{itemize}
+  \item Jeśli wszystkie składowe $G' \setminus S$ są klikami, to skojarzenie doskonałe istnieje: z każdej nieparzystej
+        składowej jeden wierzchołek kojarzymy z innym wierzchołkiem $S$ (wystarczy, bo $o(G' \setminus S) \le |S|$),
+        resztę składowych kojarzymy wewnątrz, a pozostałe wierzchołki $S$ ze sobą (parzystość z $|V|$ parzystego).
+        Sprzeczność.
+  \item W przeciwnym razie pewna składowa $K$ nie jest kliką: istnieją $x, y \in K$, $xy \notin E$ oraz
+        $a, b$ na najkrótszej ścieżce $x \to y$ takie, że $xa, ab \in E$, $xb \notin E$. Ponieważ $a \notin S$,
+        istnieje $c$ z $ac \notin E$. Z maksymalności $G'$ grafy $G' + xb$ i $G' + ac$ mają skojarzenia doskonałe
+        $M_1 \ni xb$ i $M_2 \ni ac$.
+        Konstruujemy maksymalną ścieżkę $P$ zaczynającą się w $c$ krawędzią z $M_1$, idącą naprzemiennie krawędziami
+        $M_1$ i $M_2$. Może się ona skończyć tylko w wierzchołku, który ma krawędź w jednym ze skojarzeń, która nie jest
+        w grafie: czyli w $x$, $a$ lub $b$ ($c$ nie, bo już jest wzięte). Wtedy domykamy ją do parzystego cyklu $C$
+        w $G'$ (przez $ac$, ewentualnie przez $va$) i $M_2 \,\triangle\, C$ jest skojarzeniem doskonałym w $G'$ --
+        sprzeczność.
+\end{itemize}
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{X}
+\begin{tresc}
+Danych jest $n$ punktów na płaszczyźnie oraz liczba naturalna $k$. Chcemy stwierdzić czy da się pokryć wszystkie
+podane punkty z użyciem $k$ prostych. Pokaż algorytm FPT do tego problemu.
+\end{tresc}
+
+\textbf{Obs.~1.} Interesujących prostych jest $O(n^2)$ -- wystarczy rozważać proste przechodzące przez co najmniej 2 punkty
+(prostą przez jeden punkt zawsze można zastąpić prostą przez ten punkt i dowolny inny).
+
+\textbf{Reguła redukcji.} Jeżeli prosta pokrywa więcej niż $k$ punktów ($\ge k + 1$), to \emph{musimy} ją wziąć --
+inaczej, aby pokryć te punkty, potrzebowalibyśmy $k + 1$ prostych (każda inna prosta przecina ją w co najwyżej
+jednym punkcie). Bierzemy ją i zmniejszamy $k$ o 1. Jeśli powtarzając tę regułę skończy nam się $k$, a punkty nie
+są pokryte -- odpowiedź NIE.
+
+\textbf{Jądro.} Gdy żadna prosta nie pokrywa już $\ge k + 1$ punktów:
+\begin{itemize}
+  \item zostało nam $k$ prostych do wykorzystania,
+  \item każda prosta pokrywa maksymalnie $k$ punktów,
+\end{itemize}
+więc jeżeli instancja ma być rozwiązywalna, to musi nam zostać co najwyżej $k^2$ punktów (w przeciwnym razie NIE).
+Reguły stosujemy w czasie $O(k \cdot n^2)$ (dla każdego punktu zliczamy punkty na prostych przez niego przechodzących).
+
+\textbf{Brut na jądrze.} Bierzemy dowolny niepokryty punkt $a$; musi go pokrywać jakaś prosta. Dla każdego innego punktu $b$
+tworzymy prostą $ab$ (lub prostą tylko przez $a$, jeśli $a$ jest ostatnim punktem na swojej prostej) i wywołujemy się
+rekurencyjnie:
+
+\begin{algorithm}[H]
+F(punkty $S$, proste $L$, $k$)\;
+\Indp
+  \lIf{$S = \emptyset$}{\Return{TAK}}
+  \lIf{$k = 0$}{\Return{NIE}}
+  weź $a \in S$\;
+  \ForEach(\tcp*[f]{$O(k^2)$ punktów}){$b \in S$}{
+    \lIf{F($S \setminus ab$, $L \cup \{ab\}$, $k - 1$)}{\Return{TAK}}
+  }
+  \Return{NIE}\;
+\end{algorithm}
+
+\begin{uzup}
+Rozgałęzienie ma stopień $\le k^2$, a głębokość $\le k$, więc $T(k) = k^2 \cdot T(k-1) = O(k^{2k})$. Łącznie
+$O(k \cdot n^2 + k^{2k}\,\mathrm{poly}(k))$ -- algorytm FPT.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{$\sim$}
+\begin{tresc}
+Rozważmy problem znajdowania $s$--$t$ ścieżki prostej składającej się z $k$ wierzchołków wewnętrznych.
+Na wykładzie pokazaliśmy algorytm oparty o technikę \emph{color coding}, który działał w czasie $O^*((2e)^k)$.
+Pokaż jak, używając nieco więcej kolorów, przyspieszyć ten algorytm.
+\end{tresc}
+
+Powtórzenie dowodu z wykładu: przy $k$ kolorach prawdopodobieństwo, że ścieżka jest kolorowa, to
+\[
+  p = \frac{k!}{k^k} > \frac{(k/e)^k}{k^k} = e^{-k}.
+\]
+Przy prawdopodobieństwie sukcesu $p$, po $1/p$ próbach prawdopodobieństwo porażki to $\le 1/e$, więc wystarczy
+$e^k$ prób, każda kosztuje $O^*(2^k)$ (programowanie dynamiczne po podzbiorach kolorów).
+
+\rozwcw
+Weźmy $qk$ kolorów ($q > 1$). Prawdopodobieństwo, że $k$ wierzchołków ścieżki dostanie różne kolory:
+\[
+  \frac{\binom{qk}{k} k!}{(qk)^k} = \frac{(qk)!}{(qk)^k ((q-1)k)!}
+  \approx \frac{\left(\frac{qk}{e}\right)^{qk}}{(qk)^k \left(\frac{(q-1)k}{e}\right)^{(q-1)k}}
+  = \frac{1}{e^k} \left(\left(\frac{q}{q-1}\right)^{q-1}\right)^k .
+\]
+Programowanie dynamiczne przechodzi teraz po zbiorach kolorów rozmiaru $\le k$ spośród $qk$, których dla $q < 2$
+jest $\approx 2^{qk}$. Chcemy, żeby iloczyn odwrotności prawdopodobieństwa i kosztu jednej próby był jak najmniejszy:
+\[
+  e^k \left(\frac{q-1}{q}\right)^{(q-1)k} 2^{qk} = (\alpha e)^k, \qquad
+  \alpha = \frac{2^q (q-1)^{q-1}}{q^{q-1}} .
+\]
+Minimalizując (numerycznie) dostajemy $q \approx 1{,}3$, wtedy $\alpha \approx 1{,}59$, czyli czas
+\[
+  O^*\big((\alpha e)^k\big) \approx O^*(4{,}32^k) \quad\text{zamiast}\quad O^*\big((2e)^k\big) \approx O^*(5{,}44^k).
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{--}
+\begin{tresc}
+Pewną niedogodnością techniki color coding w rozwiązaniu zadania $k$-ścieżki jest wysokie zużycie pamięci.
+Pokaż jak je istotnie ograniczyć.
+
+Informacja: Rozwiązanie, w którym pamięć nadal jest wykładnicza będzie OK (o ile wykładnik się sporo zmniejszy).
+\end{tresc}
+
+\rozwcw
+\textbf{Rozwiązanie I.} Mamy pamięć $n 2^k$, chcemy ją zmniejszyć do $n 2^{k/2}$. Pierwszy pomysł: kolorujemy co drugi
+wierzchołek na ścieżce (czyli $k/2$ kolorami). Między kolorowymi wierzchołkami są niekolorowane, i chcemy upewnić się,
+że nie skorzystamy z tego samego wierzchołka dwa razy -- liczymy skojarzenie między ,,przerwami'' a wierzchołkami,
+które mogą je wypełnić. DP ma 3 wymiary: $DP[u][\mathit{maska}][0/1]$ -- wierzchołek, maska użytych kolorów i typ
+kroku (alternujemy kolorowy/niekolorowy). Problem: możemy wziąć wierzchołek, który ,,ma się'' znaleźć na niekolorowej
+pozycji, na pozycji kolorowej -- naprawiamy to, dodając specjalny kolor (czarny), którym oznaczamy wierzchołki
+niekolorowe; wtedy na pewno nie użyjemy ich na złej pozycji.
+
+\textbf{Rozwiązanie II} (z \emph{paper}a). Łączymy color coding z podejściem dziel i zwyciężaj: zgadujemy środkowy
+wierzchołek ścieżki i losowo dzielimy kolory/wierzchołki na pierwszą i drugą połowę ścieżki.
+\begin{center}
+\begin{tikzpicture}
+  \draw[thick] (0,0) sin (0.5,0.4) cos (1,0) sin (1.5,-0.4) cos (2,0) sin (2.5,0.4) cos (3,0);
+  \draw[thick, -{Stealth}] (3,0) sin (3.5,-0.4) cos (4,0) sin (4.5,0.4) cos (5,0) sin (5.5,-0.4) cos (6,0);
+  \draw (3,-0.8) -- (3,0.8);
+  \node at (1.5,0.8) {$A$}; \node at (4.5,0.8) {$B$};
+\end{tikzpicture}
+\end{center}
+Prawdopodobieństwo, że zgadliśmy podział to $(1/2)^k$. Każdą połowę rozwiązujemy color codingiem dla $k/2$:
+czas $(2e)^{k/2}$, pamięć $O^*(2^{k/2})$. Łączna liczba wywołań to $2 \cdot n^2 \cdot 2^k$ (wraz z powtarzaniem), czyli czas
+\[
+  n^2\, 2^k (2e)^{k/2} = O^*\big((2\sqrt{2e})^k\big) \subseteq O^*\big((2e)^k\big), \qquad \text{pamięć } O^*(2^{k/2}).
+\]
+Gdybyśmy robili to rekurencyjnie, to złożoność pamięciowa byłaby wielomianowa, a złożoność czasowa
+$O^*\big(4^k \cdot \mathrm{poly}(n)^{\log k}\big)$. Jeśli ograniczymy głębokość rekursji jakąś stałą, to otrzymamy
+$O^*\big((4 + \varepsilon)^k\big)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{X}
+\begin{tresc}
+Zaproponuj, inny niż na wykładzie, całkowitoliczbowy program liniowy do problemu komiwojażera
+(tym razem wielomianowego rozmiaru).
+\end{tresc}
+
+Formulacja Millera--Tuckera--Zemlina (MTZ), eliminująca podcykle (\emph{subtours}).
+\[
+  x_{ij} = \begin{cases} 1, & \text{jeśli ścieżka idzie od } i \text{ do } j,\\ 0, & \text{w p.p.} \end{cases}
+  \qquad\qquad
+  \text{f. celu: } \min \sum_{i=1}^{n} \sum_{\substack{j=1\\ j \neq i}}^{n} c_{ij} x_{ij}
+\]
+Ograniczenia:
+\begin{align*}
+  & x_{ij} \in \{0, 1\} && i, j = 1, \ldots, n, \\
+  & \textstyle\sum_{i=1, i \neq j}^{n} x_{ij} = 1 && j = 1, \ldots, n \quad\text{(do każdego miasta wjeżdżamy raz)}, \\
+  & \textstyle\sum_{j=1, j \neq i}^{n} x_{ij} = 1 && i = 1, \ldots, n \quad\text{(z każdego miasta wyjeżdżamy raz)}, \\
+  & u_i - u_j + 1 \le (n-1)(1 - x_{ij}) && 2 \le i \neq j \le n, \\
+  & 2 \le u_i \le n && 2 \le i \le n.
+\end{align*}
+
+Wprowadzamy zmienną $u_i$, która liczy kolejność odwiedzanych wierzchołków: jeśli $u_i < u_j$, to $i$ zostało odwiedzone
+przed $j$, czyli $u_i$ to liczba krawędzi na ścieżce od wierzchołka $1$ do $i$. Chcemy, żeby $u_j \ge u_i + 1$, jeśli
+$x_{ij} = 1$. Warunek $u_j \ge u_i + x_{ij}$ tego nie spełnia, bo dla $x_{ij} = 0$ wymuszałby $u_j \ge u_i$.
+Stała $(n-1)$ daje wystarczający zapas, żeby dla $x_{ij} = 0$ nierówność nie wiązała $u_i$ i $u_j$.
+
+Zmienne $u_i$ rosną o co najmniej 1 z każdym krokiem trasy, a spadek jest możliwy tylko przy przejściu przez miasto 1.
+Każdy cykl nieprzechodzący przez miasto 1 łamałby ten warunek, więc jedyny dopuszczalny cykl przechodzi przez wszystkie
+miasta. Program ma $O(n^2)$ zmiennych i ograniczeń.
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{X}
+\begin{tresc}
+Podaj przykład programu liniowego, który:
+(a) nie ma rozwiązań,
+(b) ma dokładnie jedno rozwiązanie optymalne,
+(c) ma nieskończenie wiele (skończonych) rozwiązań optymalnych,
+(d) ma dowolnie dużą wartość funkcji celu (jest nieskończony).
+\end{tresc}
+
+\begin{enumerate}[label=(\alph*)]
+  \item $\max\ x_1 + x_2$ przy $x_1 + x_2 \ge 10$, $x_1 + x_2 \le 0$ -- zbiór dopuszczalny jest pusty.
+  \item $\max\ x_1 + x_2$ przy $-2 \le x_1 \le 2$, $-2 \le x_2 \le 2$ -- jedyne optimum $(2, 2)$.
+  \item $\max\ x_1 + x_2$ przy $x_1 + x_2 \le 4$ -- każdy punkt prostej $x_1 + x_2 = 4$ jest optymalny.
+  \item $\max\ x_1 + x_2$ bez ograniczeń.
+\end{enumerate}
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+Uzasadnij, że jeżeli program liniowy ma więcej niż jedno (skończone) rozwiązanie optymalne, to ma ich nieskończenie
+wiele. Czy to samo można powiedzieć o programach całkowitoliczbowych?
+\end{tresc}
+
+Wiemy, że istnieją co najmniej dwa różne rozwiązania optymalne $p_1, p_2$.
+\begin{itemize}
+  \item Ograniczenia nałożone na program to półprzestrzenie, więc tworzą one wielościan wypukły, w którym szukamy
+        rozwiązania (ewentualnie nieograniczony z niektórych stron, ale nadal jest to \emph{figura wypukła}).
+  \item To oznacza, że jeśli $p_1 \in S$ oraz $p_2 \in S$ (gdzie $S$ -- zbiór rozwiązań dopuszczalnych), to każdy punkt
+        $p_3$ z odcinka łączącego $p_1$ z $p_2$ też należy do $S$.
+  \item Funkcja celu jest liniowa: $\sum_i c_i x_i$, więc wiemy, że $\sum_i c_i p_{1i} = \sum_i c_i p_{2i} = R$.
+        Dla $p_3 = a p_1 + (1-a) p_2$, $a \in [0, 1]$:
+        \[
+          \sum_i c_i p_{3i} = \sum_i c_i \big(a p_{1i} + (1-a) p_{2i}\big) = a \sum_i c_i p_{1i} + (1-a)\sum_i c_i p_{2i}
+          = aR + (1-a)R = R .
+        \]
+\end{itemize}
+Punktów $p_3$ jest nieskończenie wiele i wszystkie są optymalne.
+
+\textbf{Programy całkowitoliczbowe} -- nie: punkt pośredni $p_3$ niekoniecznie jest całkowity. Np.\ $\max\ x_1 + x_2$
+przy $x_1 + x_2 \le 1$, $x_1, x_2 \ge 0$, $x_1, x_2 \in \mathbb{Z}$ ma dokładnie dwa rozwiązania optymalne:
+$(1, 0)$ i $(0, 1)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{--}
+\begin{tresc}
+Rozważmy wariant problemu komiwojażera na płaszczyźnie z metryką euklidesową, w którym wszystkie punkty są umieszczone
+wewnątrz kwadratu o wymiarach $1 \times 1$. Zaproponuj algorytm, który w czasie wielomianowym znajduje ścieżkę
+o długości nie przekraczającej $2\sqrt{n} + 2$.
+\end{tresc}
+
+Pierwsze podejście -- dzielimy kwadrat na $\sqrt{n} \times \sqrt{n}$ kwadracików o boku $1/\sqrt{n}$ i przechodzimy przez
+wszystkie kwadraciki ,,wężykiem'' -- to kosztuje $\sqrt{n} \cdot \sqrt{n} \cdot \frac{1}{\sqrt{n}} + \sqrt{n} \cdot \frac{1}{\sqrt{n}}
+\approx \sqrt{n}$, ale dodatkowo każdy kwadracik potrzebuje zapasu na zebranie leżących w nim punktów, co daje za dużo.
+
+\textbf{Rozwiązanie.} Dzielimy kwadrat na $\sqrt{n}$ poziomych pasów o wysokości $1/\sqrt{n}$. Przechodzimy pasy po kolei
+,,wężykiem'': w pasach nieparzystych od lewej do prawej, w parzystych od prawej do lewej, odwiedzając punkty w pasie
+w kolejności posortowanej po współrzędnej $x$.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.4]
+  \draw (0,0) rectangle (1,1);
+  \foreach \y in {0.25,0.5,0.75} \draw[gray] (0,\y) -- (1,\y);
+  \draw[thick, blue!60!black, -{Stealth}] (0.05,0.88) -- (0.95,0.88) -- (0.95,0.62) -- (0.05,0.62) -- (0.05,0.38)
+        -- (0.95,0.38) -- (0.95,0.12) -- (0.05,0.12);
+  \draw[decorate, decoration={brace, amplitude=3pt}] (1.05,1) -- (1.05,0.75) node[midway, right=3pt] {\small $1/\sqrt{n}$};
+\end{tikzpicture}
+\end{center}
+
+Długość euklidesowa kroku jest nie większa niż suma przesunięć w poziomie i w pionie, więc szacujemy je osobno:
+\begin{itemize}
+  \item \textbf{w poziomie:} w każdym pasie idziemy w jedną stronę, czyli koszt $\le 1$ na pas, a pasów jest $\sqrt{n}$:
+        łącznie $\sqrt{n}$;
+  \item \textbf{w pionie wewnątrz pasa:} każdy punkt pokonuje maksymalnie grubość pasa $1/\sqrt{n}$, a punktów jest $n$:
+        łącznie $\sqrt{n}$;
+  \item \textbf{między pasami:} przejścia z pasa do pasa (i dojścia do skrajnych punktów) to w pionie łącznie
+        co najwyżej wysokość kwadratu, a w poziomie co najwyżej szerokość: łączny koszt $\le 2$.
+\end{itemize}
+Razem $2\sqrt{n} + 2$, a algorytm działa w czasie $O(n \log n)$ (sortowanie).
+
+%-------------------------------------------------------------------------------
+\zadanie{12}{--}
+\begin{tresc}
+Rozważmy całkowitoliczbowy program do problemu minimalnego pokrycia wierzchołkowego i jego naturalną relaksację
+do programowania liniowego (zdejmujemy warunek, że wartości zmiennych są całkowitoliczbowe).
+Pokaż, że wszystkie zmienne występujące we wszystkich rozwiązaniach optymalnych takich programów są
+\emph{half-integral} (ze zbioru $\{0, \frac12, 1\}$).
+\end{tresc}
+
+Program całkowitoliczbowy dla vertex cover i jego relaksacja:
+\[
+  \min \sum_{v} x_v \quad\text{przy}\quad x_u + x_v \ge 1 \ \ \forall_{(u,v) \in E}, \qquad
+  x_v \in \{0, 1\} \ \ \leadsto\ \ 0 \le x_v \le 1 \ \ \forall_{v \in V}.
+\]
+
+\begin{uzup}
+\textbf{Uwaga.} Dosłownie twierdzenie nie jest prawdziwe: dla grafu z jedną krawędzią $uv$ rozwiązanie
+$x_u = 0{,}3$, $x_v = 0{,}7$ jest optymalne (wartość 1). Prawdą jest, że każde rozwiązanie optymalne można przerobić na
+half-integral rozwiązanie optymalne o tej samej wartości, a w szczególności każde rozwiązanie wierzchołkowe
+(ekstremalne) jest half-integral. To właśnie pokazujemy.
+\end{uzup}
+
+\rozwcw
+Niezmiennik: wierzchołki o wartościach $\notin \{0, \frac12, 1\}$ będziemy przesuwać (monotonicznie) w stronę $\frac12$.
+
+\textbf{Obs.} Wierzchołki z $\{v : x_v < \frac12\}$ nie sąsiadują ze sobą, bo musi być $x_i + x_j \ge 1$.
+
+\begin{uzup}
+Niech $x$ będzie rozwiązaniem optymalnym ($\chi_A$ -- wektor charakterystyczny zbioru $A$) i
+$V^+ = \{v : \frac12 < x_v < 1\}$, $V^- = \{v : 0 < x_v < \frac12\}$. Niech $\varepsilon > 0$ będzie najmniejszą odległością
+wartości z $V^+ \cup V^-$ od zbioru $\{0, \frac12, 1\}$. Definiujemy
+\[
+  x' = x - \varepsilon \chi_{V^+} + \varepsilon \chi_{V^-}, \qquad x'' = x + \varepsilon \chi_{V^+} - \varepsilon \chi_{V^-}.
+\]
+Oba są dopuszczalne: krawędź, której koniec maleje z $V^-$, ma drugi koniec $\ge 1 - x_u > \frac12$, czyli w $V^+$
+(suma się nie zmienia) lub równy 1; krawędź z końcem malejącym w $V^+$ ma po zmianie ten koniec $\ge \frac12$, a drugi
+koniec $\ge \frac12$ albo w $V^-$ (suma się nie zmienia). Ponieważ $x = \frac12(x' + x'')$, a $x$ jest optymalne, to
+$x'$ i $x''$ też są optymalne (w szczególności $|V^+| = |V^-|$). W $x'$ co najmniej jedna wartość trafiła do
+$\{0, \frac12, 1\}$, a żadna z niego nie wyszła. Powtarzając, po co najwyżej $n$ krokach dostajemy optymalne rozwiązanie
+half-integral. Jeśli $x$ było wierzchołkiem wielościanu, to nie da się go zapisać jako średniej dwóch różnych punktów
+dopuszczalnych -- więc od razu $V^+ = V^- = \emptyset$.
+\end{uzup}

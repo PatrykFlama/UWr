@@ -19,5 +19,6 @@ Przepisane z odręcznych notatek z ćwiczeń - mogą zawierać drobne błędy.
 | Lista | Temat |
 |---|---|
 | 1 | NP-trudność 1, optymalizowanie algorytmów wykładniczych |
+| 2 | NP-trudność 2, parametryzacja i heurystyki |
 
 </details>

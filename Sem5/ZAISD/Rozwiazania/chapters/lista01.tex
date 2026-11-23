@@ -1,0 +1,413 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 119-141.
+
+\begin{center}
+\begin{tabular}{|*{12}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+X & X & X & X & X & X & X & EX & IDEA & X & -- & MAYBE \\ \hline
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Czym jest klasa co-NP? Podaj co najmniej dwa przykładowe problemy z~tej klasy.
+Czy prawdą jest, że $NP = \text{co-}NP$? A gdybyśmy wiedzieli, że $P \neq NP$?
+\end{tresc}
+
+Problem decyzyjny $X$ należy do co-NP wtedy i tylko wtedy, gdy jego dopełnienie $\overline{X}$ należy do NP.
+Równoważnie: istnieje wielomian $p$ i działająca w czasie wielomianowym maszyna $M$ taka, że $x$ jest instancją
+z~odpowiedzią ,,nie'' wtedy i tylko wtedy, gdy istnieje certyfikat $c$, $|c| \le p(|x|)$, dla którego $M$ akceptuje $(x,c)$.
+
+\textbf{TL;DR:} problem jest w NP, jeśli każdą odpowiedź ,,tak'' da się poświadczyć dowodem sprawdzalnym w~czasie
+wielomianowym; problem jest w co-NP, jeśli każdą odpowiedź ,,nie'' da się tak poświadczyć.
+Czyli co-NP to klasa problemów, dla których wszystkie przypadki z~odpowiedzią ,,nie'' są weryfikowalne w~czasie
+wielomianowym (dopełnienia problemów z~NP).
+
+\textbf{Przykłady problemów z co-NP} (w parach: problem z NP $\to$ jego dopełnienie):
+\begin{itemize}
+  \item czy istnieje wartościowanie spełniające formułę CNF (SAT) $\to$ czy \emph{każde} wartościowanie nie spełnia
+        formuły (UNSAT; równoważnie TAUTOLOGY: czy każde wartościowanie spełnia formułę DNF) -- problem co-NP-zupełny;
+  \item czy w grafie istnieje cykl Hamiltona $\to$ czy w grafie \emph{nie} istnieje cykl Hamiltona;
+  \item czy liczba jest złożona $\to$ czy liczba jest pierwsza (PRIMES).
+\end{itemize}
+
+\textbf{Czy $NP = \text{co-}NP$?} Nie wiadomo -- nie wiemy, czy dopełnienie każdego problemu z~NP jest w~NP.
+Przypuszcza się, że $NP \neq \text{co-}NP$ (np.\ gdyby SAT był w~co-NP, to $NP = \text{co-}NP$).
+
+\textbf{A gdyby $P \neq NP$?} Wtedy nadal nie wiadomo, czy $NP = \text{co-}NP$. Działa tylko implikacja w drugą stronę:
+\[
+  NP \neq \text{co-}NP \implies P \neq NP,
+\]
+bo $P$ jest zamknięte na dopełnienie, więc z $P = NP$ wynikałoby $\text{co-}NP = \text{co-}P = P = NP$.
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Uzasadnij, że każdy problem z klasy NP można rozwiązać w czasie wykładniczym.
+\end{tresc}
+
+Każdą instancję problemu możemy reprezentować jako słowo nad skończonym alfabetem $\Sigma$ (bez straty ogólności $\Sigma = \{0,1\}$).
+Problem jest w~NP, więc dla instancji długości $n$ odpowiedź ,,tak'' ma certyfikat długości co najwyżej $p(n)$
+(gdzie $p$ -- wielomian ograniczający rozmiar certyfikatu), który weryfikujemy w~czasie wielomianowym.
+
+Naiwny algorytm przegląda wszystkie słowa długości $\le p(n)$ i każde weryfikuje -- jest ich $O(|\Sigma|^{p(n)})$, czyli
+\[
+  T(n) = |\Sigma|^{p(n)} \cdot \mathrm{poly}(n) = 2^{\mathrm{poly}(n)}.
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{X}
+\begin{tresc}
+Załóżmy, że mamy dostęp do czarnej skrzynki stwierdzającej czy w~grafie jest cykl Hamiltona w~czasie wielomianowym.
+Jak z~jej użyciem znaleźć ten cykl (również w~czasie wielomianowym)?
+\end{tresc}
+
+Najpierw pytamy skrzynkę o cały graf -- jeśli odpowie ,,nie'', to cyklu nie ma. W przeciwnym razie
+dla każdej krawędzi $e$ po kolei:
+\begin{itemize}
+  \item usuwamy $e$ z grafu; jeśli cykl Hamiltona nadal istnieje, to $e$ nie jest potrzebna i zostawiamy ją usuniętą;
+  \item w przeciwnym przypadku $e$ należy do każdego cyklu Hamiltona w aktualnym grafie -- przywracamy ją
+        i dodajemy do rozwiązania.
+\end{itemize}
+\begin{uzup}
+Po przejrzeniu wszystkich krawędzi graf nadal ma cykl Hamiltona, a każda pozostała krawędź jest w~nim niezbędna --
+więc pozostałe krawędzie tworzą dokładnie ten cykl.
+\end{uzup}
+
+Czas działania: $m$ zapytań do skrzynki, czyli $m \cdot \mathrm{poly}(n, m)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{X}
+\begin{tresc}
+W sposób analogiczny jak w poprzednim zadaniu pokaż jak znajdować wartościowanie zmiennych wykazujące spełnialność
+formuły w problemie 3-SAT.
+\end{tresc}
+
+Mamy formułę $\varphi$ z $n$ zmiennymi i $m$ klauzulami oraz czarną skrzynkę mówiącą, czy formuła 3-SAT jest spełnialna.
+Iterujemy się po zmiennych $p$:
+\begin{itemize}
+  \item sprawdzamy, czy $p$ może być prawdziwe: tworzymy $\varphi' := \varphi \wedge (p \vee p \vee p)$
+        -- dodana klauzula wymusza $p = 1$ i jest poprawną klauzulą 3-SAT;
+  \item jeśli $\varphi'$ jest spełnialna, ustalamy $p = 1$ i przyjmujemy $\varphi := \varphi'$;
+  \item w przeciwnym przypadku $p$ musi być fałszywe: $\varphi := \varphi \wedge (\neg p \vee \neg p \vee \neg p)$.
+\end{itemize}
+Złożoność: $n \cdot \mathrm{poly}(n, m)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{X}
+\begin{tresc}
+Rozwiąż, z dokładnością do $\Theta$, poniższą rekurencję:
+\[ T(n) = T(n-2) + T(n-3) + \Theta(1). \]
+\end{tresc}
+
+Zgadujemy $T(n) = \Theta(c^n)$, tzn.\ $a c^n \le T(n) \le b c^n$, i dowodzimy indukcyjnie.
+
+\textbf{Ograniczenie górne.} Żeby pochłonąć składnik $\Theta(1) \le k$, wzmacniamy założenie do $T(n) \le b c^n - d$:
+\[
+  T(n) \le b c^{n-2} - d + b c^{n-3} - d + k = b c^{n-3}(c + 1) - 2d + k \overset{?}{\le} b c^n - d .
+\]
+Wystarczy $d \ge k$ oraz $c + 1 \le c^3 \iff c^3 - c - 1 \ge 0 \iff c \ge 1{,}3247\ldots$
+
+\textbf{Ograniczenie dolne.}
+\[
+  T(n) \ge a c^{n-2} + a c^{n-3} + \Theta(1) \ge a c^{n-3}(c + 1) \overset{?}{\ge} a c^n
+  \iff c^3 - c - 1 \le 0 \iff c \le 1{,}3247\ldots
+\]
+
+Zatem $T(n) = \Theta(c^n)$, gdzie $c \approx 1{,}3247$ jest jedynym rzeczywistym pierwiastkiem $c^3 = c + 1$.
+Dokładną wartość można wyznaczyć wzorem Cardana:
+\[
+  c = \sqrt[3]{\frac{9 + \sqrt{69}}{18}} + \sqrt[3]{\frac{9 - \sqrt{69}}{18}} .
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{X}
+\begin{tresc}
+Przyspiesz algorytm na 3-SAT pokazany na wykładzie do $O(1{,}77^n)$ za pomocą poniższej wskazówki.
+
+Wskazówka: Najpierw pozbądź się zmiennych, których wartość łatwo ustalić. Potem wykorzystaj fakt, że formuła ma dwie
+klauzule: w jednej z nich znajduje się $(L_1 \vee L_2 \vee L_3)$, a w innej $(\overline{L_1} \vee L_4 \vee L_5)$.
+Następnie spróbuj uzyskać czas działania $T(n) = \max(T(n-1), 2T(n-2) + 2T(n-3)) + \mathrm{poly}(n)$
+i rozwiąż rekurencję, żeby pokazać, że to wystarczy.
+\end{tresc}
+
+\textbf{Krok 1 -- łatwe zmienne.} Znajdujemy literały, które występują tylko w jednej postaci (zawsze zanegowane albo zawsze nie).
+Takiej zmiennej nadajemy wartość spełniającą wszystkie klauzule z jej udziałem i je usuwamy -- to nigdy nie psuje
+spełnialności. Daje to $T(n) = T(n-1) + \mathrm{poly}(n)$.
+
+\textbf{Krok 2 -- rozgałęzienie.} Teraz każda zmienna występuje w obu postaciach, więc istnieją klauzule
+\[
+  \varphi = (L_1 \vee L_2 \vee L_3) \wedge (\overline{L_1} \vee L_4 \vee L_5) \wedge \varphi' .
+\]
+Rozgałęziamy się na 4 przypadki:
+\begin{itemize}
+  \item $L_1 = 1$: wtedy musi zachodzić $L_4 \vee L_5$, więc
+        $L_4 = 1$ (ustalone 2 zmienne) albo $L_4 = 0, L_5 = 1$ (ustalone 3 zmienne);
+  \item $L_1 = 0$: wtedy musi zachodzić $L_2 \vee L_3$, więc
+        $L_2 = 1$ (2 zmienne) albo $L_2 = 0, L_3 = 1$ (3 zmienne).
+\end{itemize}
+
+\begin{algorithm}[H]
+\Go{$\varphi$}\;
+\Indp
+  usuń zmienne występujące tylko w jednej postaci\;
+  \Go{$\varphi' \mid L_1, L_4$}\;
+  \Go{$\varphi' \mid L_1, \neg L_4, L_5$}\;
+  \Go{$\varphi' \mid \neg L_1, L_2$}\;
+  \Go{$\varphi' \mid \neg L_1, \neg L_2, L_3$}\;
+\end{algorithm}
+
+Stąd $T(n) = \max\big(T(n-1),\ 2T(n-2) + 2T(n-3)\big) + \mathrm{poly}(n)$.
+
+\textbf{Rozwiązanie rekurencji.} Zakładamy $T(n) \le c^n$ (z dokładnością do wielomianu). Gałąź $T(n-1) \le c^{n-1} \le c^n$ jest trywialna, a dla drugiej
+\[
+  2T(n-2) + 2T(n-3) \le 2c^{n-2} + 2c^{n-3} = c^{n-3}(2c + 2) \le c^n \iff c^3 - 2c - 2 \ge 0 \iff c \ge 1{,}7693\ldots
+\]
+Zatem $T(n) = O(1{,}77^n)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{X}
+\begin{tresc}
+Zaprezentuj algorytm na 3-SAT działający w czasie $O(1{,}74^n)$.
+
+Wskazówka: Chodzi o algorytm rozwiązujący 3-SAT w czasie $O(3^{n/2}\,\mathrm{poly}(n))$ oparty o zgadnięcie
+początkowego wartościowania zmiennych, które jest ,,prawie dobre'' (którego odległość Hamminga od poprawnego
+wartościowania jest mała). Następnie, widząc, które klauzule są niespełnione możemy próbować naprawić rozwiązanie
+(zgadując, którą z trzech zmiennych z tej klauzuli należy zmienić). Wybierz jeszcze dwa skrajne początkowe
+wartościowania zmiennych, tak żeby chociaż jedno z nich zawsze było ,,prawie dobre'' (w sensie odległości Hamminga).
+Wystarczy, żeby jedno z nich miało odległość $\le n/2$.
+\end{tresc}
+
+Jako początkowe wartościowania bierzemy
+\[
+  \alpha_F = (0, 0, \ldots, 0), \qquad \alpha_T = (1, 1, \ldots, 1).
+\]
+Niech $\alpha^*$ będzie wartościowaniem spełniającym. Każda zmienna w $\alpha^*$ ma wartość 0 albo 1, więc
+$d(\alpha_F, \alpha^*) + d(\alpha_T, \alpha^*) = n$ -- jedno z nich ma co najwyżej $n/2$ literałów źle ustawionych.
+
+Naprawianie wartościowania:
+\begin{itemize}
+  \item bierzemy aktualne wartościowanie (na początku jedno ze skrajnych, ,,odległe'' od $\alpha^*$ o $\le n/2$);
+  \item wybieramy pierwszą niespełnioną klauzulę -- co najmniej jeden z jej trzech literałów jest ustawiony inaczej niż w~$\alpha^*$;
+  \item musimy przejść przez poprawną zmianę, więc próbujemy zmienić każdą z 3 zmiennych tej klauzuli
+        i rekurencyjnie naprawiamy dalej, z budżetem zmniejszonym o 1.
+\end{itemize}
+
+\begin{algorithm}[H]
+\Search{$\alpha$, $d$}\;
+\Indp
+  \lIf{$\alpha$ spełnia $\varphi$}{\Return{$\alpha$}}
+  \lIf{$d = 0$}{\Return{porażka}}
+  $C \gets$ dowolna niespełniona klauzula\;
+  \ForEach{zmienna $x \in C$}{
+    \lIf{\Search{$\alpha$ z zanegowanym $x$, $d - 1$} $\ne$ porażka}{\Return{wynik}}
+  }
+  \Return{porażka}\;
+\end{algorithm}
+
+Wywołujemy \Search{$\alpha_F$, $n/2$} oraz \Search{$\alpha_T$, $n/2$}. W każdym kroku co najmniej jedna z~trzech gałęzi
+zmniejsza odległość od $\alpha^*$, więc po $\le n/2$ krokach trafimy na rozwiązanie. Drzewo rekursji ma $3^{n/2}$ liści:
+\[
+  T(n) = O\big(3^{n/2}\,\mathrm{poly}(n)\big) = O\big((\sqrt{3})^n\,\mathrm{poly}(n)\big) = O(1{,}74^n),
+  \qquad \sqrt{3} \approx 1{,}732 .
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{EX}
+\begin{tresc}
+Przyspiesz algorytm z powyższego zadania do $O(1{,}51^n)$. Możesz użyć randomizacji.
+
+Wskazówka: Naturalne jest próbowanie więcej niż dwóch początkowych wartościowań i dzięki temu polepszenie ograniczenia
+na odległość Hamminga do rozwiązania od najbliższego z nich. Spróbuj to sformalizować.
+\end{tresc}
+
+Zauważmy, że $1{,}74^n \approx 3^{n/2}$. Chcemy $1{,}51^n = 3^{n/c}$, czyli $c \ge \log 3 / \log 1{,}51 \approx 2{,}67$
+-- wystarczy, żeby startowe wartościowanie było w odległości $\approx 3n/8$ od rozwiązania.
+
+Losowe wartościowanie: na każdej pozycji z~prawdopodobieństwem $1/2$ trafiamy w $\alpha^*$, więc
+\[
+  d(\sigma, \alpha^*) = \sum_{i=1}^{n} \mathrm{Bernoulli}(1/2) \approx \mathcal{N}\!\left(\tfrac{n}{2}, \tfrac{n}{4}\right)
+\]
+(z Centralnego Twierdzenia Granicznego). Średnio jesteśmy w odległości $n/2$, ale z pewnym prawdopodobieństwem
+trafiamy bliżej -- wystarczy losować wiele razy i liczyć na szczęście.
+
+\rozwcw
+\textbf{Wersja I (losowe poprawianie).} Losujemy wartościowanie $\sigma$, po czym w każdym kroku wybieramy niespełnioną klauzulę
+i zmieniamy w~niej losową z~3 zmiennych. Jeśli $d(\sigma, \alpha^*) = k$, to z~prawdopodobieństwem co najmniej $(1/3)^k$
+za każdym razem wybierzemy dobrą zmienną. Zatem
+\[
+  P(\text{sukces}) \ge \sum_{k=0}^{n} \underbrace{\frac{1}{2^n}\binom{n}{k}}_{P(d = k)} \left(\frac{1}{3}\right)^k
+  = \frac{1}{2^n}\left(1 + \frac{1}{3}\right)^n = \left(\frac{2}{3}\right)^n
+\]
+(ze wzoru dwumianowego Newtona). Jedna próba trwa czas wielomianowy, więc powtarzamy ją $(3/2)^n$ razy:
+\[
+  P(\text{porażka}) \le \left(1 - \left(\tfrac{2}{3}\right)^n\right)^{(3/2)^n} \le \frac{1}{e},
+\]
+a stałą liczbą dodatkowych powtórzeń zmniejszamy to dowolnie. Czas: $O\big((3/2)^n\,\mathrm{poly}(n)\big) = O(1{,}51^n)$.
+
+\textbf{Wersja II (losowy start + deterministyczne przeszukiwanie z zad.~7).} Ustalamy parametr $d$ i liczymy na to, że wylosowane
+wartościowanie będzie w~odległości $\le d$ od $\alpha^*$:
+\[
+  P[X = d] = \binom{n}{d}\frac{1}{2^n} .
+\]
+Oczekiwana liczba losowań do uzyskania takiego wartościowania to $1 / P[X \le d] \le 1 / P[X = d]$, a każde z nich kosztuje
+$3^d$ (przeszukiwanie z~zad.~7), więc średni koszt to
+\[
+  \frac{1}{P[X = d]}\,3^d = \frac{2^n 3^d}{\binom{n}{d}} .
+\]
+Ze wzoru Stirlinga $n! \sim \left(\frac{n}{e}\right)^n\sqrt{2\pi n}$ (pomijając czynniki wielomianowe):
+\[
+  \frac{2^n 3^d}{\binom{n}{d}} \approx
+  \frac{2^n 3^d \left(\frac{d}{e}\right)^d \left(\frac{n-d}{e}\right)^{n-d}}{\left(\frac{n}{e}\right)^n}
+  = \frac{2^n 3^d}{\left(\frac{n}{d}\right)^d \left(\frac{n}{n-d}\right)^{n-d}} .
+\]
+Wybieramy $d = n/4$:
+\[
+  \frac{2^n\, 3^{n/4}}{4^{n/4} \left(\frac{4}{3}\right)^{3n/4}} = \frac{2^n \cdot 3^n}{4^n} = \left(\frac{3}{2}\right)^n = O(1{,}51^n).
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{IDEA}
+\begin{tresc}
+Uzasadnij, że każdy $n$-wierzchołkowy graf ma co najwyżej $3^{n/3}$ maksymalne (w~sensie inkluzji zbiorów) niezależne
+zbiory wierzchołków. Pokaż też, że tego ograniczenia nie można poprawić.
+\end{tresc}
+
+\textbf{Ograniczenia nie można poprawić.} Weźmy graf złożony z $n/3$ rozłącznych trójkątów.
+Zbiór niezależny maksymalny bierze dokładnie jeden wierzchołek z~każdego trójkąta (dwóch nie może, a gdyby z~któregoś
+nie wziął żadnego, to można by go rozszerzyć). Takich zbiorów jest dokładnie $3^{n/3}$.
+
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.5pt}, sel/.style={circle, draw, thick, inner sep=3pt}]
+  \foreach \i in {0,1,2,3} {
+    \node[v] (a\i) at (1.6*\i, 0) {};
+    \node[v] (b\i) at (1.6*\i+0.9, 0) {};
+    \node[v] (c\i) at (1.6*\i+0.45, 0.75) {};
+    \draw (a\i) -- (b\i) -- (c\i) -- (a\i);
+  }
+  \node[sel] at (c0) {}; \node[sel] at (a1) {}; \node[sel] at (b2) {}; \node[sel] at (c3) {};
+  \node at (7.2, 0.35) {$\cdots$};
+\end{tikzpicture}
+\end{center}
+
+Innym podejściem do konstrukcji są ,,warstwy'' wierzchołków, gdzie wybieramy wzięta-niewzięta albo niewzięta-wzięta --
+daje to tylko $2^{n/2} < 3^{n/3}$ możliwości, więc trójki są lepsze.
+
+\begin{uzup}
+\textbf{Ograniczenie górne} (twierdzenie Moona--Mosera). Niech $f(n)$ oznacza maksymalną liczbę maksymalnych zbiorów
+niezależnych w grafie o~$n$ wierzchołkach. Weźmy wierzchołek $v$ o minimalnym stopniu $d$. Każdy maksymalny zbiór niezależny
+$I$ zawiera jakiś wierzchołek $u \in N[v]$ (w przeciwnym razie moglibyśmy dodać $v$ do $I$). Wtedy $I \setminus \{u\}$ jest
+maksymalnym zbiorem niezależnym w~$G - N[u]$, a $|N[u]| \ge d + 1$. Stąd
+\[
+  f(n) \le (d+1)\, f(n - (d+1)) \le \max_{s \ge 1} s \cdot f(n - s).
+\]
+Indukcyjnie $f(n) \le \max_s s \cdot 3^{(n-s)/3} = 3^{n/3} \max_s \frac{s}{3^{s/3}}$, a wśród liczb całkowitych
+$s^{1/s}$ jest największe dla $s = 3$, więc $\frac{s}{3^{s/3}} \le 1$ i $f(n) \le 3^{n/3}$.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+Przyspiesz algorytm z wykładu na Maximum Independent Set do czasu $O(1{,}47^n)$.
+
+Wskazówka: Zastanów się co zrobić z wierzchołkami stopnia 1.
+\end{tresc}
+
+\textbf{Wierzchołki stopnia 0} bierzemy zawsze, bez zastanawiania się.
+
+\textbf{Wierzchołki stopnia 1.} Jeśli $\deg(v) = 1$ i $u$ jest jedynym sąsiadem $v$, to bierzemy $v$ i usuwamy $v$ oraz $u$.
+
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.5pt}]
+  \node[v, label=left:$v$] (v) at (0, 1.2) {};
+  \node[v, label=left:$u$] (u) at (0.6, 0.3) {};
+  \draw (v) -- (u);
+  \draw (u) -- (1.3, -0.1); \draw (u) -- (1.1, -0.5); \draw (u) -- (0.6, -0.6);
+  \draw (1.0, -0.4) ellipse (0.9 and 0.5);
+  \node at (2.6, -0.3) {reszta grafu};
+\end{tikzpicture}
+\end{center}
+
+\begin{lemat}
+Zachłanne wzięcie $v$ jest nie gorsze od innej decyzji.
+\end{lemat}
+\begin{proof}
+Weźmy optymalne rozwiązanie OPT, które nie zawiera $v$ (gdy zawiera, nie ma czego dowodzić).
+\begin{enumerate}
+  \item OPT zawiera $u$. Wtedy OPT nie może zawierać sąsiadów $u$, a $v$ nie ma innych sąsiadów niż $u$ -- zamieniając $u$
+        na $v$ dostajemy zbiór niezależny tej samej wielkości, który zawiera $v$. Każdy wybór OPT jest więc dostępny także dla nas.
+  \item OPT nie zawiera $u$. Wtedy $\mathrm{OPT} \cup \{v\}$ jest zbiorem niezależnym (bo $\deg(v) = 1$), sprzeczność
+        z~optymalnością.\qedhere
+\end{enumerate}
+\end{proof}
+
+\textbf{Wierzchołki stopnia $\ge 2$.} Gdy już każdy wierzchołek ma $\deg(v) \ge 2$, rozgałęziamy się na $v$:
+nie bierzemy $v$ (usuwamy 1 wierzchołek) albo bierzemy $v$ (usuwamy $v$ i co najmniej 2 sąsiadów):
+\[
+  T(n) = \underbrace{T(n-1)}_{\text{nie bierzemy}} + \underbrace{T(n-3)}_{\text{bierzemy}} + \mathrm{poly}(n).
+\]
+Zakładając $T(n) = O(c^n)$:
+\[
+  T(n) \le c^{n-1} + c^{n-3} + \mathrm{poly} = c^{n-3}(c^2 + 1) + \mathrm{poly} \le c^n
+  \iff c^3 - c^2 - 1 \ge 0 \iff c \ge 1{,}4656\ldots
+\]
+Zatem $T(n) = O(1{,}47^n)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{--}
+\begin{tresc}
+Wykorzystując techniki zaprezentowane na wykładzie (algorytm Schroeppela--Shamira) pokaż algorytm na problem
+plecakowy/wydawania reszty działający w pamięci $O(2^{n/8})$ za cenę powiększenia czasu działania do $O(1{,}69^n)$.
+\end{tresc}
+
+\textbf{Przypomnienie (Schroeppel--Shamir).} Dzielimy $n$ elementów na 4 ćwiartki $LL, LR, RL, RR$ po $n/4$.
+Sumy podzbiorów ćwiartek mają po $2^{n/4}$ elementów. Lewa połowa $L$ (pary z $LL$ i $LR$) potrafi generować kolejne
+sumy w kolejności rosnącej, a prawa $R$ w malejącej (kopiec trzymający dla każdego elementu z $LL$ aktualnie
+rozważanego partnera z $LR$), po czym przesuwamy dwa wskaźniki jak w~meet-in-the-middle.
+Czas: $T = O^*(2^{n/2})$, pamięć: $S = O(2^{n/4})$.
+
+\rozwcw
+Pomysł: tylko część elementów obsługujemy algorytmem S--S, a resztę brutem.
+\begin{center}
+\begin{tikzpicture}
+  \draw[thick] (0,0) -- (10,0);
+  \draw[thick] (6.5,-0.3) -- (6.5,0.6);
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}] (0,-0.2) -- (6.4,-0.2)
+       node[midway, below=8pt] {$n - k$ elementów: Schroeppel--Shamir};
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}] (6.6,-0.2) -- (10,-0.2)
+       node[midway, below=8pt] {$k$ elementów: brut $2^k$};
+\end{tikzpicture}
+\end{center}
+Dla każdego z $2^k$ wyborów podzbioru z $k$ ostatnich elementów uruchamiamy S--S na pozostałych $n-k$ elementach
+(z odpowiednio pomniejszoną docelową sumą):
+\[
+  T = 2^k \cdot 2^{(n-k)/2} = 2^{(n+k)/2}, \qquad S = 2^{(n-k)/4} .
+\]
+Chcemy $S = 2^{n/8}$, czyli $(n-k)/4 = n/8$, więc $k = n/2$. Wtedy
+\[
+  T = 2^{n/2} \cdot 2^{n/4} = 2^{3n/4} \approx 1{,}6818^n = O(1{,}69^n), \qquad S = O(2^{n/8}).
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{12}{MAYBE}
+\begin{tresc}
+Zaproponuj algorytm do sprawdzania czy graf jest 4-kolorowalny w czasie $O(2^n\,\mathrm{poly}(n))$.
+\end{tresc}
+
+Zwykły brut to $4^n\,\mathrm{poly}(n)$, a $2^n = \sqrt{4^n} = 4^{n/2}$.
+
+Pierwszy pomysł -- dzielimy graf na 2 podgrafy po $n/2$ wierzchołków i każdy kolorujemy brutem (Jaś i~Małgosia),
+a potem sprawdzamy, czy kolorowania się zgadzają na krawędziach między podgrafami. W~najgorszym przypadku każdy
+wierzchołek z jednej połowy łączy się z drugą i dla każdego z $2^n$ kolorowań Jasia trzeba przejrzeć wszystkie
+$2^n$ kolorowań Małgosi -- znowu $4^n\,\mathrm{poly}(n)$. To nie zadziała.
+
+\textbf{Rozwiązanie.} Dzielimy 4 kolory na 2 pary: $\{1, 2\}$ i~$\{3, 4\}$.
+Graf jest 4-kolorowalny wtedy i tylko wtedy, gdy istnieje podział wierzchołków $V = A \cup (V \setminus A)$ taki, że
+oba podgrafy $G[A]$ i $G[V \setminus A]$ są 2-kolorowalne (czyli dwudzielne) -- $A$ to wierzchołki w kolorach 1 i 2.
+
+Przeglądamy więc wszystkie podzbiory $A \subseteq V$ (jest ich $2^n$) i dla każdego sprawdzamy dwudzielność obu
+podgrafów (BFS w~czasie wielomianowym):
+\[
+  T(n) = 2^n\,\mathrm{poly}(n).
+\]

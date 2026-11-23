@@ -33,7 +33,7 @@
 * Ethics for thinkers
 
 ## [Term 5](Sem5/)
-* Advanced algorithms and data structures
+* [Advanced algorithms and data structures](Sem5/ZAISD/)
 * [Machine Learning](Sem5/ML/)
 * [Artificial Intelligence 2: Games](Sem5/AI2/)
 * [ASP.NET application design course](Sem5/ASP/)

@@ -1,0 +1,48 @@
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm,a4paper]{geometry}
+
+\usepackage{import}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{tgtermes}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{hyperref}
+\hypersetup{colorlinks, citecolor=black, filecolor=black, linkcolor=black, urlcolor=blue}
+
+\usepackage{microtype}
+\emergencystretch=2em
+
+% Rozdzial -> Lista
+\addto\captionspolish{\renewcommand{\chaptername}{Lista}}
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\fontsize{18}{22}\selectfont}
+  {\chaptername~\thechapter}{1em}{}
+
+\newtheorem*{lemat}{Lemat}
+\renewcommand\qedsymbol{$\square$}
+
+% Zadanie: \zadanie{numer}{deklaracja}
+\newcommand{\zadanie}[2]{\phantomsection\section*{Zadanie #1 \hfill{\normalfont\small #2}}\addcontentsline{toc}{section}{Zadanie #1}}
+
+% Treść zadania z listy
+\newenvironment{tresc}{\begin{quote}\itshape}{\end{quote}}
+
+% Rozwiązanie przedstawione na ćwiczeniach
+\newcommand{\rozwcw}{\par\medskip\noindent\textbf{\color{blue!60!black}Rozwiązanie z ćwiczeń.}\ }
+
+% Fragmenty uzupełnione przy przepisywaniu notatek
+\newenvironment{uzup}{\par\color{gray!70!black}\noindent\textit{[uzupełnione]}\ }{\par}
+
+\SetKwInput{KwIn}{Wejście}
+\SetKwInput{KwOut}{Wyjście}
+\renewcommand{\algorithmcfname}{Algorytm}
+\SetKwFunction{Search}{Search}
+\SetKwFunction{Go}{Go}

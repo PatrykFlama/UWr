@@ -1,0 +1,336 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 214-232.
+
+\begin{center}
+\begin{tabular}{|*{11}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 \\ \hline
+X & 1/2 & PX & PX & PX & -- & X & X & -- & -- & -- \\ \hline
+\end{tabular}
+\end{center}
+\noindent{\small P -- rozwiązanie oparte o materiały zewnętrzne (\emph{paper}).}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Rozważ naturalne uogólnienie problemu maksymalnego przepływu na sieci przepływowe (o całkowitych przepustowościach
+wszystkich krawędzi), w których jest więcej niż jedno źródło i/lub ujście. Tym razem jednak chcemy, żeby:
+\begin{itemize}
+  \item z każdego źródła wypływało tyle samo przepływu,
+  \item do każdego ujścia wpływało tyle samo przepływu.
+\end{itemize}
+Zaproponuj algorytm do tego problemu.
+\end{tresc}
+
+Jak w zad.~1 z listy 4 dodajemy superźródło $s$ i superujście $t$, ale krawędzie $s \to s_i$ mają przepustowość $h$
+(i analogicznie $t_j \to t$ przepustowość $h'$, gdzie $|S| h = |T| h'$). Wtedy z każdego źródła może wypłynąć
+co najwyżej $h$, a sprawdzamy, czy maksymalny przepływ ma wartość $|S| \cdot h$ (czyli każde źródło wysyła dokładnie $h$).
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}]
+  \node[v, label=left:$s$] (s) at (0,0) {};
+  \foreach \y in {1,0.5,0,-0.5,-1} { \node[v] at (1.5,\y) {}; \draw[-{Stealth}] (s) -- node[above, font=\scriptsize] {$h$} (1.45,\y); }
+\end{tikzpicture}
+\end{center}
+Pomysł: wartość $h$ wyszukujemy binarnie (przepływ początkowy jest wielokrotnością liczby źródeł), szukając największego $h$
+dającego przepływ o wartości $|S| \cdot h$.
+\begin{uzup}
+Wyszukiwanie binarne wymaga monotoniczności w $h$, która nie jest oczywista przy jednoczesnym warunku na ujścia -- dlatego
+poniżej rozwiązanie z ćwiczeń.
+\end{uzup}
+Możemy BSO założyć, że $|\mathit{Sources}| = |\mathit{Targets}|$ (co najwyżej rozszczepiamy źródła/ujścia).
+
+\rozwcw
+Każdemu źródłu przyporządkowujemy ujście. Pompujemy graf ścieżkami po tych parach $s_i \to t_i$, pompując maksymalny
+przepływ tak, aby każda ścieżka miała równy. Szukamy wagi takiego matchingu, który zmaksymalizuje tę wartość, nasyca on
+jakieś krawędzie i aplikujemy go do naszego grafu.
+
+Dowód z Edmondsa (podobny): wiemy, że długości $d(v)$ nie maleją. Dodatkowo z każdej fazy tworzymy nowy graf:
+\[
+  G \xrightarrow{\text{dodanie wag}} G_{\mathit{temp}} \xrightarrow{\text{usunięcie złych krawędzi}} G' ,
+\]
+najkrótsza ścieżka w $G$ $\le$ najkrótsza w $G_{\mathit{temp}}$. Analizujemy te ścieżki: dla ścieżek $x$, $y$ przechodzących
+przez krawędź $u \to v$ w przeciwnych kierunkach $x + y < d(G) + d(G_{\mathit{temp}})$.
+Teraz chcemy przeprowadzić analizę dla par ścieżek $s_i \to t_i$, $s_j \to t_j$ i pokazać, że takie przejście nie wpływa
+na wagę naszego matchingu (można je ,,przepiąć'' -- $s_i \to t_j$ i $s_j \to t_i$, przy $j = i$ lub nie, bez sensu
+krawędź nasza, krawędź wspólna). Widać, że z tych matchingów możemy zrobić nowy ,,przepiętny'', mający mniejszą wagę,
+istniejący w $G$: $M(G), M(G_{\mathit{temp}}) \mapsto M'(G), M'(G_{\mathit{temp}})$ (w drugą stronę nie odzyskamy krawędzi).
+
+\textbf{Wniosek:} wielomianowa liczba faz $\cdot$ wielomianowy przebieg fazy.
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{1/2}
+\begin{tresc}
+Pokaż pominięty na wykładzie fakt, że w kolejnych iteracjach algorytmu Hopcrofta-Karpa długości najkrótszych ścieżek
+powiększających ściśle rosną. Pokaż też, że analogiczny fakt zachodzi dla kolejnych sieci warstwowych rozważanych
+w algorytmie Dinica.
+\end{tresc}
+
+\textbf{Dinic.} Niech $L, L'$ -- zbiory krawędzi sieci warstwowych dla $G_f$ i $G_{f'}$ (przed i po fazie). Chcemy pokazać, że
+$d_{L'}(s, t) \ge 1 + d_L(s, t)$.
+
+Najpierw pokażmy, że $d_{L'}(s, t) \ge d_L(s, t)$. Załóżmy nie wprost, że $d_{L'}(s, t) < d_L(s, t)$. Weźmy najkrótszą ścieżkę
+$s = v_0, v_1, \ldots, v_{d_{L'}(s,t)} = t$ w $L'$ i niech $v_j$ będzie pierwszym wierzchołkiem na niej, dla którego
+$d_{L'}(s, v_j) < d_L(s, v_j)$ (taki istnieje, bo dla $t$ zachodzi nierówność).
+
+Krawędzie sieci warstwowej $G_{f'}$ spełniają
+\[
+  L' \subseteq L \cup \mathrm{rev}(L) \cup (E(G_f) \setminus L),
+\]
+bo po przepuszczeniu przepływu blokującego mogą pojawić się tylko krawędzie odwrotne do krawędzi z $L$.
+Wierzchołek $v_{j-1}$ w $G$ oraz $G'$ ma tę samą warstwę ($d_{L'}(s, v_{j-1}) = d_L(s, v_{j-1})$), więc krawędź
+$(v_{j-1}, v_j)$ przeskakuje co najmniej jedną warstwę do przodu w $G_f$. Jednak:
+\begin{itemize}
+  \item krawędzie z $L$ nie przeskakują warstw w $G_f$ (idą dokładnie o 1 warstwę do przodu),
+  \item krawędzie z $\mathrm{rev}(L)$ cofają się o warstwę,
+  \item krawędzie z $E(G_f) \setminus L$ nie mogą przejść z niższej warstwy na wyższą o więcej niż 1 (gdyby istniała
+        taka krawędź $e$ prowadząca o 1 warstwę wyżej, to $e \in L$).
+\end{itemize}
+Taka krawędź nie może więc istnieć -- sprzeczność.
+
+\begin{uzup}
+\textbf{Ostra nierówność.} Gdyby $d_{L'}(s, t) = d_L(s, t)$, to z powyższego rozumowania każda krawędź najkrótszej ścieżki w $L'$
+idzie dokładnie o jedną warstwę do przodu w $G_f$, więc musi należeć do $L$ (krawędzie z $\mathrm{rev}(L)$ się cofają). Zatem byłaby to
+ścieżka $s$--$t$ w $L$, która po fazie ma wszystkie krawędzie nienasycone -- sprzeczność z tym, że w fazie znaleźliśmy
+przepływ \emph{blokujący}. Algorytm Hopcrofta--Karpa to algorytm Dinica uruchomiony na sieci dla skojarzeń, więc fakt
+zachodzi także dla niego.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{PX}
+\begin{tresc}
+Przeanalizuj szczegóły algorytmu Dinica tak, aby przepływ blokujący znajdować w czasie $O(nm)$.
+\end{tresc}
+
+Przepływ blokujący szukamy DFS-em po sieci warstwowej, trzymając aktualną ścieżkę na stosie: idziemy dowolną krawędzią
+do przodu; jeśli dojdziemy do $t$, przepuszczamy przepływ i usuwamy nasycone krawędzie; jeśli utkniemy (wierzchołek nie
+ma krawędzi wychodzących), cofamy się i usuwamy krawędź, którą przyszliśmy.
+\begin{itemize}
+  \item \textbf{Liczba ścieżek powiększających:} max $m$, bo każda ścieżka nasyca co najmniej jedną krawędź, którą wyrzucamy.
+  \item \textbf{Koszt krawędzi, które dadzą ścieżkę powiększającą:} ścieżka $s$--$t$ ma co najwyżej $n$ krawędzi, więc wiedząc,
+        że szukamy max $m$ ścieżek, mamy $O(nm)$ (wkładanie na stos, zdejmowanie przy powiększaniu, usuwanie nasyconych).
+  \item \textbf{Koszt zmarnowanego czasu / bezużytecznych krawędzi:} każda bezużyteczna krawędź po jej odwiedzeniu (1 raz) będzie
+        wyrzucona na zawsze, więc dodatkowy koszt to $O(m)$.
+\end{itemize}
+Łącznie $O(nm)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{PX}
+\begin{tresc}
+Rozważmy sieci, w których wszystkie krawędzie mają jednostkową przepustowość. Dopuszczalne są jednak multikrawędzie
+między tą samą parą wierzchołków. Pokaż, że złożoność algorytmu Dinica na takich sieciach jest $O(m^{3/2})$.
+
+Wskazówka: Pokaż, że w takich sieciach przepływ blokujący można znaleźć w czasie liniowym, a także że liczba iteracji jest
+ograniczona przez $O(\sqrt{m})$. Możesz wzorować się na analizie algorytmu Hopcrofta-Karpa, tym razem skupiając się jednak
+na krawędziach, a nie wierzchołkach.
+\end{tresc}
+
+\textbf{Przepływ blokujący w $O(m)$.} Przy jednostkowych przepustowościach każda krawędź na znalezionej ścieżce zostaje
+nasycona, więc każda krawędź jest odwiedzana raz (albo nasycona, albo bezużyteczna) i potem wyrzucona.
+
+\textbf{Liczba iteracji.} Załóżmy, że jesteśmy w trakcie algorytmu, po $k$ iteracjach, z przepływem $f$ i grafem residualnym $G_f$.
+Wiemy, że istnieje $\tilde f$ -- maksymalny przepływ w $G_f$ (czyli $f + \tilde f$ jest optymalny). Wiemy też, że w $G_f$
+najkrótsza ścieżka ma długość $\ge k$. Rozkładamy $\tilde f$ na ścieżki: suma przepływów przez krawędzie to co najmniej
+$\mathrm{val}(\tilde f) \cdot k$. Dodatkowo, z racji iż jest to graf jednostkowy, każda krawędź $G_f$ albo jest w swoim
+oryginalnym stanie albo odwróconym, czyli łączna pojemność $G_f$ to $\le m$. Zatem
+\[
+  \mathrm{val}(\tilde f) \le \frac{m}{k}.
+\]
+Każda kolejna iteracja zwiększa przepływ o $\ge 1$ (jak w Fordzie--Fulkersonie), więc zostało $\le m/k$ iteracji. Łącznie
+$k + m/k$, co dla $k = \sqrt{m}$ daje $O(\sqrt{m})$ iteracji. Czyli czas to
+\[
+  [\text{liczba iteracji}] \cdot [\text{czas znajdowania przepływu blokującego}] = \sqrt{m} \cdot m = O(m^{3/2}).
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{PX}
+\begin{tresc}
+Rozważmy sieci, w których wszystkie krawędzie mają jednostkową przepustowość. Możesz założyć, że w sieci nie ma
+multikrawędzi (tzn.\ że przepustowość między każdymi wierzchołkami jest co najwyżej 1 w każdą stronę).
+Pokaż, że złożoność algorytmu Dinica na takich sieciach jest $O(n^{2/3} m)$.
+
+Wskazówka: Pokaż, że w takich sieciach przepływ blokujący można znaleźć w czasie liniowym, a także że liczba iteracji jest
+ograniczona przez $O(n^{2/3})$.
+\end{tresc}
+
+Przepływ blokujący znajdujemy w $O(m)$ -- jak w poprzednim zadaniu, bo każda krawędź po jej odwiedzeniu na pewno zostanie
+wyrzucona (albo nasycona, albo bezużyteczna).
+
+\textbf{Ograniczenie na liczbę iteracji.} Jesteśmy w momencie $k$ algorytmu. Przyjrzyjmy się rozkładowi warstwowemu grafu
+$G_f$: $D_i = \{u : \ell(u) = i\}$. Wiemy, że ma co najmniej $k$ warstw, gdzie warstwa 0 ma tylko źródło. Mamy więc
+$n - 1$ wierzchołków w $k$ warstwach. Wybierzmy losowo $i$-tą warstwę (z prawdopodobieństwem $\frac1k$). Średnia (rozkład
+jednostajny) liczba wierzchołków w tej warstwie: $\mathbb{E}[|D_I|] \le \frac{n-1}{k}$. Z nierówności Markowa
+\[
+  P\left[|D_I| \ge \frac{2n}{k}\right] \le \frac{(n-1)/k}{2n/k} = \frac{n-1}{2n} < \frac12 .
+\]
+Więc ostro więcej niż połowa warstw ma $< \frac{2n}{k}$ wierzchołków, czyli istnieją 2 sąsiadujące takie warstwy $D_j, D_{j+1}$.
+Między nimi jest maks.\ $|D_j| \cdot |D_{j+1}| \le \frac{4n^2}{k^2}$ krawędzi (bez multikrawędzi!), a to jest przekrój, więc
+górne ograniczenie na pozostały przepływ, czyli -- z F-F -- na liczbę pozostałych iteracji. Łącznie $k + \frac{4n^2}{k^2}$,
+co dla $k = 2n^{2/3}$ daje $O(n^{2/3})$ iteracji, a czas to $O(n^{2/3} m)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{--}
+\begin{tresc}
+Zaproponuj wydajny algorytm do znajdowania maksymalnego $(s, t)$-pseudoprzepływu spełniającego wszystkie poniższe warunki
+jednocześnie:
+\begin{itemize}
+  \item dolne i górne ograniczenia na ilość przepływu puszczonego daną krawędzią,
+  \item dolne i górne ograniczenia na ilość przepływu puszczonego danym wierzchołkiem,
+  \item dolne i górne ograniczenia na balans przepływu w danym wierzchołku (tzn.\ dopuszczalny zakres różnicy przepływu,
+        który wpływa do wierzchołka oraz przepływu, który wychodzi z wierzchołka).
+\end{itemize}
+\end{tresc}
+
+\rozwcw
+\textbf{I. Dolne ograniczenia na krawędziach.} Krawędź $u \to v$ z $d_{uv} \le f_{uv} \le c_{uv}$ przekształcamy do zwykłego problemu
+flow. Chcemy rozbić ją na ,,obowiązkowe'' $d$ i ,,opcjonalne'' $c - d$:
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}, >={Stealth}]
+  \node[v, label=below:$s'$] (s1) at (0,0) {};
+  \node[v, label=below:$s$] (s) at (1.5,0) {};
+  \node[v, label=below:$u$] (u) at (3,0) {};
+  \node[v, label=below:$v$] (v) at (4.5,0) {};
+  \node[v, label=below:$t$] (t) at (6,0) {};
+  \node[v, label=below:$t'$] (t1) at (7.5,0) {};
+  \draw[->] (u) -- node[above] {$c - d$} (v);
+  \draw[->] (s1) to[bend left=40] node[above] {$d$} (v);
+  \draw[->] (u) to[bend right=40] node[below] {$d$} (t1);
+  \draw[->] (t) to[bend left=50] node[below] {$\infty$} (s);
+  \draw[dashed] (s) -- (u); \draw[dashed] (v) -- (t);
+\end{tikzpicture}
+\end{center}
+Dodajemy nowe źródło $s'$ i ujście $t'$: $s' \to v$ z przepustowością $d$ (to, co ,,musi'' wpłynąć do $v$), $u \to t'$ z~przepustowością
+$d$ (to, co ,,musi'' wypłynąć z $u$), oraz $t \to s$ z przepustowością $\infty$ (dodajemy cyrkulację wokół podgrafu).
+Pozbywamy się krawędzi $u \xrightarrow{d} v$ i zapewniamy ten przepływ krawędziami z $s'$ do $t'$. Jeżeli te krawędzie w~wyniku
+będą nienasycone, to nie da się rozwiązać oryginalnego problemu.
+
+Nie mamy gwarancji maksymalnego rozwiązania, jedynie poprawne -- możemy więc takie rozwiązanie zastosować wielokrotnie do naszego
+grafu oryginalnego (z kolejnymi poprawkami przepływu): po znalezieniu dopuszczalnego przepływu usuwamy $s', t'$ i krawędź $t \to s$,
+po czym powiększamy przepływ zwykłym algorytmem w sieci residualnej (z przepustowościami $c - f$ oraz $f - d$ w drugą stronę).
+
+\textbf{II. Ograniczenia na wierzchołkach} -- zamiana wierzchołka na krawędź ($v \to v_{\mathit{in}}, v_{\mathit{out}}$),
+jak w zad.~3 z listy 4; dolne ograniczenie trafia na tę krawędź.
+
+\textbf{III. Balans w wierzchołku.} Jak dodać do wierzchołka jakiś flow: jeśli $f_{\mathit{in}} + b = f_{\mathit{out}}$, to dodajemy krawędź
+$s' \to v$ z przepustowością $b$ (jako dolne i górne ograniczenie, czyli ,,dokładnie $b$''); zakres balansu $[b_{\min}, b_{\max}]$ to krawędź
+$s' \to v$ z dolnym ograniczeniem $b_{\min}$ i przepustowością $b_{\max}$ (lub krawędź do $t'$ dla ujemnego balansu).
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}, >={Stealth}]
+  \node[v, label=below:$s'$] (s1) at (0,0) {};
+  \node[v, label=below:$s$] (s) at (1.5,0) {};
+  \node[v] (v) at (4,0) {};
+  \node[v, label=right:$t$] (t) at (6,0) {};
+  \draw[->] (s1) -- node[above] {$\infty$} (s);
+  \draw[->] (s1) to[bend left=40] node[above] {$b$ (jako dolne i górne)} (v);
+  \draw[->] (3,0) -- node[below] {$f_{\mathit{in}}$} (v); \draw[->] (v) -- node[below] {$f_{\mathit{out}}$} (5.2,0);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Kolejność aplikowania redukcji:} II $\to$ III $\to$ I.
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{X}
+\begin{tresc}
+Rozważmy problem znalezienia ważonego skojarzenia doskonałego w grafie dwudzielnym. Optymalizujemy jednak wagę
+najcięższej krawędzi, która znajdzie się w skojarzeniu. Zaproponuj wydajny algorytm do rozwiązania tego problemu.
+\end{tresc}
+
+Sortujemy krawędzie według wag i wyszukujemy binarnie największą dopuszczalną wagę $W$: dla danego $W$ testujemy (maksymalnym
+przepływem), czy graf złożony tylko z krawędzi o wadze $\le W$ ma skojarzenie doskonałe. Własność jest monotoniczna w $W$.
+Złożoność:
+\[
+  O(m \log m + \log m \cdot \mathrm{MAXFLOW}).
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{X}
+\begin{tresc}
+Pokryciem krawędziowym grafu $G = (V, E)$ nazywamy jego podzbiór $C \subseteq E$ krawędzi, w którym każdy wierzchołek jest
+końcem co najmniej jednej krawędzi z $C$. Zaproponuj wydajny algorytm znajdujący najmniejsze pokrycie krawędziowe, przy założeniu,
+że graf $G$ jest dwudzielny.
+
+Wskazówka: W grafach dwudzielnych to zadanie ma spory związek ze skojarzeniami, pokryciem wierzchołkowym oraz zbiorem niezależnym
+wierzchołków.
+\end{tresc}
+
+\textbf{Algorytm:} największe skojarzenie + zachłannie. Znajdujemy największe skojarzenie $M$ (Hopcroft--Karp), a następnie
+każdy nieskojarzony wierzchołek pokrywamy dowolną incydentną krawędzią. (Zakładamy, że $G$ nie ma wierzchołków izolowanych --
+w przeciwnym razie pokrycie nie istnieje.)
+
+\textbf{Poprawność.} Niech $C$ będzie minimalnym (w sensie inkluzji) pokryciem krawędziowym, a $M_C \subseteq C$ -- największym
+skojarzeniem zawartym w $C$; krawędzie z $M_C$ nazywamy skojarzonymi.
+\begin{itemize}
+  \item \textbf{Obs.~1.} Każdy wierzchołek z $V \setminus V(M_C)$ musi być pokryty krawędzią, która jest incydentna z~krawędzią
+        z $M_C$. W przeciwnym razie moglibyśmy znaleźć większe skojarzenie w $C$.
+  \item \textbf{Obs.~2.} Każda krawędź z $C$ pokrywa 1 lub 2 wierzchołki ,,po raz pierwszy'': krawędź z $M_C$ pokrywa dwa,
+        a krawędź z $C \setminus M_C$ -- jeden.
+\end{itemize}
+\textbf{Twierdzenie (Gallai).} $|V| = |C| + |M_C|$, bo z Obs.~2 i definicji pokrycia $2|M_C| + |C \setminus M_C| = |V|$.
+
+Z Obs.~1 algorytm zwraca minimalne pokrycie. Ponieważ $|C| + |M_C| = |V|$ jest stałe, to $|C|$ jest najmniejsze, gdy $|M_C|$ jest
+największe -- czyli gdy zaczynamy od największego skojarzenia. Algorytm działa dla dowolnych grafów; dwudzielność pozwala jedynie
+szybko znaleźć skojarzenie: $O(m\sqrt{n})$.
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{--}
+\begin{tresc}
+Rozważmy uogólnienie powyższego zadania: tym razem chcemy, żeby każdy wierzchołek $v$ był pokryty przez co najmniej $m_v$
+krawędzi oraz przez co najwyżej $M_v$ krawędzi. Zaproponuj rozsądnie szybki algorytm znajdujący takie pokrycie lub stwierdzający,
+że ono nie istnieje.
+\end{tresc}
+
+\begin{uzup}
+Graf jest dwudzielny $G = (A \cup B, E)$, więc budujemy sieć przepływową z dolnymi ograniczeniami: $s \to a$ dla $a \in A$
+z ograniczeniami $[m_a, M_a]$, każda krawędź $a \to b$ z ograniczeniami $[0, 1]$, $b \to t$ dla $b \in B$ z~ograniczeniami
+$[m_b, M_b]$. Krawędzie z przepływem 1 tworzą szukane pokrycie, a przepływ dopuszczalny istnieje wtedy i tylko wtedy,
+gdy pokrycie istnieje. Przepływ dopuszczalny z dolnymi ograniczeniami szukamy redukcją z zadania 6 (cz.~I); żeby dostać
+najmniejsze pokrycie, szukamy dodatkowo minimalnego przepływu (np.\ maksymalnym przepływem od $t$ do $s$ w sieci residualnej).
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{--}
+\begin{tresc}
+Zaproponuj algorytm, który dla danej sieci przepływowej z wyróżnionym źródłem i ujściem wyznaczy dla każdej krawędzi czy nie
+może/może/musi być wykorzystana w maksymalnym przepływie w tej sieci.
+
+Wskazówka: Rozważ funkcję różnicy przepływów maksymalnych.
+\end{tresc}
+
+\rozwcw
+Analizujemy każdą krawędź $u \to v$ z osobna, w sieci residualnej znalezionego maksymalnego przepływu $f$:
+\begin{itemize}
+  \item jeśli coś już płynie (po ustaleniu jakiegoś przepływu) -- krawędź \emph{może} być użyta; sprawdzamy, czy istnieje cyrkulacja
+        (cykl w sieci residualnej) przez $v \to u$, czyli czy przepływ da się z niej wyzerować. Jeśli nie -- krawędź \emph{musi} być użyta;
+  \item gdy mamy krawędź typu ,,nigdy'' vs ,,czasem'' (bez przepływu w $f$) -- sprawdzamy, czy istnieje cykl, który przepuści jakiś
+        flow przez nią (cykl przez $u \to v$ w sieci residualnej). Jeśli nie -- krawędź \emph{nie może} być użyta.
+\end{itemize}
+Różnica dwóch maksymalnych przepływów to cyrkulacja, więc to wyczerpuje przypadki. Chcemy teraz wydajnie szukać takiej
+cyrkulacji -- można to robić wiedząc, które krawędzie leżą na cyklach: krawędź $u \to v$ sieci residualnej leży na cyklu
+wtedy i tylko wtedy, gdy $u$ i $v$ są w tej samej silnie spójnej składowej. Wystarczy więc raz policzyć SCC sieci
+residualnej -- łącznie $O(\mathrm{MAXFLOW} + m)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{--}
+\begin{tresc}
+Niech $(S, T)$ oraz $(S', T')$ są minimalnymi $(s, t)$-cięciami w sieci przepływowej $G$.
+Pokaż, że $(S \cap S', T \cup T')$ oraz $(S \cup S', T \cap T')$ również są minimalnymi $(s, t)$-cięciami w $G$.
+\end{tresc}
+
+Najpierw sprawdzamy, że to w ogóle są cięcia: $(S \cap S') \cup (T \cup T') = V$ i $(S \cap S') \cap (T \cup T') = \emptyset$,
+$s \in S \cap S'$, $t \in T \cup T'$ -- analogicznie dla drugiego przypadku.
+\begin{center}
+\begin{tikzpicture}
+  \draw (0,0.4) circle (0.8); \node at (-0.4,0.8) {$S$};
+  \draw (0,-0.4) circle (0.8); \node at (-0.4,-0.8) {$S'$};
+  \node at (1.3,0.8) {$T$}; \node at (1.3,-0.8) {$T'$};
+\end{tikzpicture}
+\end{center}
+
+\rozwcw
+Niech $f$ -- dowolny maksymalny przepływ. Cięcie $(S, T)$ jest minimalne wtedy i tylko wtedy, gdy
+\[
+  \forall_{v \in S,\, u \in T} \quad f(v, u) = c(v, u) \quad\text{oraz}\quad f(u, v) = 0,
+\]
+(wtedy przepływ przez cięcie równa się jego przepustowości, a z~twierdzenia o max-flow min-cut cięcie jest minimalne).
+Analizujemy każdą krawędź z osobna. Weźmy $v \in S \cap S'$ i $u \in T \cup T'$, czyli $u \in T$ lub $u \in T'$. Jeśli
+$u \in T$, to krawędź przecina cięcie $(S, T)$, więc jest nasycona w kierunku $v \to u$ i pusta w kierunku $u \to v$. Jeśli
+$u \in T'$ -- tak samo z cięcia $(S', T')$. Zatem każda krawędź przecinająca $(S \cap S', T \cup T')$ spełnia warunek, czyli
+cięcie jest minimalne. Dla $(S \cup S', T \cap T')$ rozumujemy symetrycznie.

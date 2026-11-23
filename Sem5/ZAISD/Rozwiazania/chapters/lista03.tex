@@ -1,0 +1,302 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 173-191.
+
+\begin{center}
+\begin{tabular}{|*{12}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+X & X & X & -- & X & X & $\sim$ & -- & -- & X & X & X \\ \hline
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Dany jest graf nieskierowany $G$, w którym jest ścieżka Hamiltona. Zaproponuj algorytm działający w czasie
+wielomianowym (może być randomizowany), który znajdzie w tym grafie ścieżkę o długości $\Omega(\log n / \log\log n)$.
+
+Zadanie bonusowe: A może potrafisz znaleźć jeszcze dłuższą ścieżkę?
+\end{tresc}
+
+\textbf{Rozwiązanie (color coding).} Weźmy algorytm znajdujący ścieżki długości $k$ z poprzedniej listy (zad.~6),
+działający w czasie $O^*((2e)^k)$, i szukajmy ścieżek długości $k = \log n$:
+\[
+  (2e)^{\log n} = n^{\log(2e)} = \mathrm{poly}(n).
+\]
+Ścieżka długości $\log n$ na pewno istnieje (bo istnieje ścieżka Hamiltona). Algorytm wymaga ustalonych końców,
+więc wystarczy puścić go dla każdej pary początek--koniec, co daje $n^2 (2e)^{\log n}$ -- nadal wielomianowo.
+Dostajemy ścieżkę długości $\log n > \log n / \log\log n$, czyli lepiej niż trzeba (to jest też odpowiedź na bonus).
+
+\rozwcw
+Możemy kolorować wierzchołki, które łączą się ze wszystkimi -- wtedy nie możemy zgadywać startu ani końca.
+Na $\log n / \log\log n$: losujemy permutację wierzchołków (zgadujemy porządek topologiczny) i orientujemy krawędzie
+zgodnie z nią; w otrzymanym DAG-u szukamy najdłuższej ścieżki (w czasie wielomianowym). Ścieżka Hamiltona rozpada się
+na fragmenty zgodne z permutacją, a najdłuższy z nich ma oczekiwaną długość rzędu $\log n / \log\log n$.
+
+,,State of the art'': ścieżki długości $n^{c}$ raczej się nie da (bo klika).
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Rozważmy algorytm zachłanny do problemu minimalnego pokrycia wierzchołkowego, który w każdym kroku wybiera wierzchołek
+o największym stopniu po czym usuwa go z grafu (razem z krawędziami incydentnymi z nim).
+Pokaż, że ten algorytm jest $O(\log n)$-aproksymacyjny.
+\end{tresc}
+
+Dowód z AiSD: zachłanny algorytm dla \emph{set cover} jest $H_n$-aproksymacyjny. Vertex cover jest szczególnym
+przypadkiem:
+\begin{center}
+\small\begin{tabular}{lll}
+  \textbf{vertex cover:} & bierzemy \emph{wierzchołki}, aby pokryć \emph{krawędzie}, & min.\ liczbę wierzchołków; \\
+  \textbf{set cover:}    & bierzemy \emph{zbiory}, aby pokryć \emph{elementy}, & min.\ sumę kosztów zbiorów.
+\end{tabular}
+\end{center}
+Każdy zbiór to wierzchołek (koszt 1), a jego elementami są incydentne krawędzie, które trzeba będzie pokryć.
+Wybieranie wierzchołka o największym stopniu to dokładnie wybieranie zbioru pokrywającego najwięcej niepokrytych elementów.
+
+\rozwcw
+Gdy wybieramy $v$ (koszt 1), to rozkładamy jego koszt po równo na pokrywane przez niego krawędzie: każda dostaje
+$\frac{1}{\deg(v)}$. Popatrzmy na wierzchołek $u$ z rozwiązania optymalnego. Jego krawędzie są pokrywane po kolei;
+gdy zostało ich jeszcze $j$, to algorytm wybiera wierzchołek o stopniu $\ge j$ (bo $u$ też ma stopień $j$), więc
+pokrywana krawędź $u$ dostaje koszt $\le \frac{1}{j}$. Łącznie krawędzie $u$ dostają
+\[
+  \le \frac{1}{\deg(u)} + \frac{1}{\deg(u) - 1} + \ldots + 1 = H_{\deg(u)} \le H_n = O(\log n).
+\]
+Krawędzie OPT pokrywają wszystko, więc $\mathrm{ALG} \le H_n \cdot \mathrm{OPT}$.
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{X}
+\begin{tresc}
+Pokaż, że ograniczenia z powyższego zadania nie można poprawić. Innymi słowy, pokaż konstrukcję rodziny grafów,
+dla których współczynnik aproksymacji algorytmu z poprzedniego zadania wyniesie $\Omega(\log n)$.
+\end{tresc}
+
+Budujemy graf dwudzielny. Na dole jest $x$ wierzchołków -- to będzie $\mathrm{OPT}$. Na górze tworzymy grupy dla
+każdego stopnia $i = 1, \ldots, x$: grupa $i$ ma $\lfloor x / i \rfloor$ wierzchołków stopnia $i$, a każdy z nich
+łączy się z $i$ różnymi wierzchołkami z dołu, tak żeby z każdej grupy szła maksymalnie 1 krawędź do danego wierzchołka
+z dołu (czyli z każdej grupy $x/i$ idzie łącznie $\le x$ krawędzi).
+
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}, xscale=0.9]
+  \foreach \x/\c/\l in {0/cyan/4, 1/red/3, 2/green!60!black/2, 3/green!60!black/2, 4/orange/1, 5/orange/1, 6/orange/1, 7/orange/1}
+     \node[v, label={[\c]above:\l}] (t\x) at (\x, 2) {};
+  \foreach \x in {0,...,3} \node[v] (b\x) at (1.5+\x, 0) {};
+  \foreach \b in {0,...,3} \draw[cyan] (t0) -- (b\b);
+  \foreach \b in {0,1,2} \draw[red] (t1) -- (b\b);
+  \draw[green!60!black] (t2) -- (b0); \draw[green!60!black] (t2) -- (b1);
+  \draw[green!60!black] (t3) -- (b2); \draw[green!60!black] (t3) -- (b3);
+  \foreach \x/\b in {4/0, 5/1, 6/2, 7/3} \draw[orange] (t\x) -- (b\b);
+  \node[right] at (5.2, 0) {$\mathrm{OPT}$ (dół, $x$ wierzchołków)};
+\end{tikzpicture}
+\end{center}
+
+Algorytm zachłanny bierze po kolei grupy od największego stopnia (przy remisach rozstrzyganych na niekorzyść; można
+też lekko zaburzyć konstrukcję). Po zdjęciu grupy $i$ stopnie wierzchołków z dołu spadają o 1, więc dalej nie
+przekraczają stopnia kolejnej grupy -- algorytm bierze całą górę:
+\[
+  \mathrm{ALG} = \sum_{i=1}^{x} \frac{x}{i} \approx x \ln x, \qquad \mathrm{OPT} \le x, \qquad
+  \frac{\mathrm{ALG}}{\mathrm{OPT}} = \Omega(\log x) = \Omega(\log n),
+\]
+bo graf ma $n = \Theta(x \log x)$ wierzchołków.
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{--}
+\begin{tresc}
+Pokaż, że analiza algorytmu Christofidesa z wykładu była dokładna, to znaczy, że rzeczywiście istnieją instancje
+spełniające założenia zadania, w których osiągnięty współczynnik aproksymacji jest dowolnie bliski $\frac32$.
+\end{tresc}
+
+\rozwcw
+Punkty ustawiamy w ,,most'': dwa równoległe rzędy punktów, przesunięte względem siebie, tak że sąsiednie punkty
+(w rzędzie i między rzędami) są w odległości 1.
+\begin{center}
+\begin{tikzpicture}[v/.style={circle, fill, inner sep=1.3pt}, scale=0.9]
+  \foreach \i in {0,...,5} \node[v] (a\i) at (\i, 0) {};
+  \foreach \i in {0,...,4} \node[v] (b\i) at (\i+0.5, 0.87) {};
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4} { \draw[green!60!black, very thick] (a\i) -- (b\i) -- (a\j); }
+  \draw[red, thick] (a0) -- (a5); \draw[red, thick] (b0) -- (b4); \draw[red, thick] (a0) -- (b0); \draw[red, thick] (b4) -- (a5);
+  \draw[cyan, thick, dashed] (a0) to[bend right=25] (a5);
+  \node[green!60!black] at (7.2, 0.8) {MST (zygzak)};
+  \node[red] at (7.2, 0.3) {OPT};
+  \node[cyan] at (7.2, -0.2) {skojarzenie};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item MST to zygzak przez wszystkie $n$ punktów, waga $n - 1$; nieparzysty stopień mają tylko jego dwa końce.
+  \item Skojarzenie łączy więc końce zygzaka -- krawędź długości $\approx n/2$ (wzdłuż całego mostu).
+  \item Christofides zwraca trasę długości $\approx (n - 1) + \frac{n}{2} \approx \frac{3}{2}n$,
+        a $\mathrm{OPT} \approx n$ (obejście ,,dookoła'' obu rzędów).
+\end{itemize}
+Stosunek dąży do $\frac32$ przy $n \to \infty$. Analogiczną konstrukcję można zrobić w innej (nieeuklidesowej) metryce.
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{X}
+\begin{tresc}
+Rozważmy problem pakowania kontenerów z dodatkowym ograniczeniem, że do każdego kontenera można włożyć co najwyżej
+dwa przedmioty. Pokaż (dokładny, bez aproksymacji) algorytm wielomianowy do tego problemu.
+\end{tresc}
+
+Pierwsze pomysły: przedmioty $> \frac12$ muszą być osobno, więc je pakujemy osobno, a przedmioty $< \frac12$ sortujemy
+i parujemy; albo: sortujemy wszystkie i parujemy dwoma wskaźnikami. Oba wymagają dowodu wymiany.
+
+\textbf{Rozwiązanie -- skojarzenie.} Możemy włożyć maks.\ 2 elementy, więc niech każdy element to wierzchołek grafu.
+Łączymy krawędzią elementy, których suma $\le 1$ (mogą być w jednym kontenerze). Wtedy każde rozwiązanie odpowiada
+skojarzeniu: pary w kontenerach to krawędzie skojarzenia, a pozostałe elementy są same. Liczba kontenerów to
+\[
+  n - |M|,
+\]
+więc wystarczy znaleźć największe skojarzenie $M$ w (ogólnym) grafie, np.\ algorytmem Edmondsa, w czasie wielomianowym.
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{X}
+\begin{tresc}
+Pokaż, że analiza współczynnika aproksymacji algorytmu First Fit pokazana na wykładzie nie była dokładna i popraw ją.
+
+Uwaga: Algorytm używający $\frac74 \cdot \mathrm{OPT} + c$ kontenerów (o ile $c$ będzie stałą) będzie pozytywnie przyjęty na
+ćwiczeniach. Pomimo tego, że zarówno stałą $\frac74$ można poprawić jak i całkowicie pozbyć się $c$.
+\end{tresc}
+
+\textbf{Przypadek szczególny.} Gdy wszystkie przedmioty mają rozmiar $\le \frac12$: jeśli jakiś kontener FF ma sumę
+$< \frac23$, to wszystkie późniejsze przedmioty mają rozmiar $> \frac13$ (inaczej by się do niego zmieściły), więc każdy
+następny kontener (poza ostatnim) ma co najmniej 2 przedmioty i sumę $> \frac23$. Zatem wszystkie kontenery FF poza
+co najwyżej dwoma mają sumę $\ge \frac23$, czyli FF $\le \frac32 \mathrm{OPT} + 2$.
+
+\rozwcw
+Problematyczne są przedmioty większe niż $\frac12$, więc dajemy im premię $\frac16$:
+\[
+  c(e) = \begin{cases} w(e) + \frac16, & w(e) > \frac12, \\ w(e), & w(e) \le \frac12. \end{cases}
+\]
+Przedmioty dzielimy na 3 rodzaje: (1) $w(e) \le \frac13$, (2) $w(e) \in (\frac13, \frac12]$, (3) $w(e) > \frac12$.
+Kontener FF z jednym przedmiotem rodzaju (3) ma wagę $\ge \frac12 + \frac16 = \frac23$, a kontenery z co najmniej
+dwoma przedmiotami (poza ewentualnie dwoma wyjątkami) mają sumę $\ge \frac23$, jak w przypadku szczególnym.
+Z drugiej strony każdy kontener OPT zawiera co najwyżej jeden przedmiot $> \frac12$, więc ma wagę $\le 1 + \frac16 = \frac76$.
+Stąd, dla $k$ kontenerów FF:
+\[
+  \frac23 (k - 2) \le \sum_e c(e) \le \frac76\,\mathrm{OPT}
+  \quad\Longrightarrow\quad
+  k \le \frac76 \cdot \frac32\,\mathrm{OPT} + 2 = \frac74\,\mathrm{OPT} + 2 .
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{$\sim$}
+\begin{tresc}
+Przedstaw wydajną implementację algorytmu First Fit.
+\end{tresc}
+
+Chcemy trzymać pozostałe miejsce w kontenerach wydajnie i szybko odpowiadać, który jest pierwszy kontener z dziurą
+$\ge$ rozmiar przedmiotu. Pierwszy pomysł: drzewo przedziałowe (maksimum) + wyszukiwanie binarne po prefiksach --
+daje to czas $O(n \log^2 n)$.
+
+\rozwcw
+Drzewo przedziałowe nad kontenerami (jest ich $\le n$), które w każdym węźle trzyma maksymalną wolną pojemność
+w poddrzewie. Wstawiając przedmiot o rozmiarze $w$, schodzimy od korzenia: jeśli lewe poddrzewo ma maksimum $\ge w$,
+idziemy w lewo, w~p.p.\ w prawo. Liść, do którego dojdziemy, to pierwszy pasujący kontener; zmniejszamy jego pojemność
+i aktualizujemy maksima na ścieżce do korzenia. Każdy przedmiot w czasie $O(\log n)$, łącznie $O(n \log n)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{--}
+\begin{tresc}
+Przeanalizuj jaki współczynnik aproksymacji ma algorytm do problemu plecakowego, zwracający maksimum z poniższych:
+\begin{itemize}
+  \item wynik typowego algorytmu zachłannego, w którym przedmioty analizowane są w kolejności malejącego stosunku
+        wartości do masy,
+  \item najbardziej wartościowy przedmiot, który można zmieścić w plecaku.
+\end{itemize}
+\end{tresc}
+
+\rozwcw
+Niech $Z$ -- wynik zachłanny, $W$ -- najbardziej wartościowy przedmiot. Zachłanny zatrzymuje się na pierwszym przedmiocie,
+który nie wszedł do plecaka. Gdyby zachłanny mógł brać ułamki przedmiotów, to wziąłby ułamek tylko tego jednego
+przedmiotu i byłby nie gorszy od OPT (to jest optimum relaksacji ułamkowej). Ułamek tego przedmiotu jest wart co najwyżej $W$, więc
+\[
+  Z + W \ge \mathrm{OPT} \quad\Longrightarrow\quad \max(Z, W) \ge \frac{\mathrm{OPT}}{2} .
+\]
+Algorytm jest 2-aproksymacyjny i to jest dokładne oszacowanie: pojemność $2$, przedmiot o masie $\varepsilon$
+i wartości $2\varepsilon$ oraz dwa przedmioty o masie i wartości $1$. Zachłanny bierze $\varepsilon$ i jeden duży
+($Z = 1 + 2\varepsilon$), $W = 1$, a $\mathrm{OPT} = 2$.
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{--}
+\begin{tresc}
+Sformalizuj uzasadnienie, że pokazany na wykładzie w pełni wielomianowy schemat aproksymacji do problemu plecakowego
+(oparty o zaokrąglanie wartości przedmiotów i rozwiązanie dokładne z użyciem programowania dynamicznego) jest
+rzeczywiście poprawny.
+\end{tresc}
+
+\rozwcw
+Zamiast $dp_i[j]$ = największa wartość plecaka zapakowanego do masy $j$ przedmiotami $\{p_1, \ldots, p_i\}$, używamy
+\[
+  dp_i[w] = \text{najmniejsza masa przedmiotów o wartości } w \text{ z użyciem przedmiotów } \{p_1, \ldots, p_i\},
+\]
+\[
+  dp_{i+1}[w + p_{i+1}.\mathit{value}] \gets \min\big(dp_{i+1}[w + p_{i+1}.\mathit{value}],\ dp_i[w] + p_{i+1}.\mathit{mass}\big).
+\]
+Czas działania jest proporcjonalny do $n \cdot \sum_i v_i$, więc zaokrąglamy wartości. Niech $P$ -- największa
+wartość przedmiotu (zakładamy, że każdy mieści się w plecaku, więc $P \le \mathrm{OPT}$) i $K = \frac{\varepsilon P}{n}$:
+\[
+  v_i' = \left\lfloor \frac{v_i}{K} \right\rfloor = \left\lfloor v_i \frac{n}{\varepsilon P} \right\rfloor \le \frac{n}{\varepsilon} .
+\]
+Suma wartości po zaokrągleniu to $\le n \cdot \frac{n}{\varepsilon}$, czyli DP działa w czasie $O\!\left(\frac{n^3}{\varepsilon}\right)$.
+
+\begin{uzup}
+\textbf{Poprawność.} Niech $S$ -- zbiór optymalny dla oryginalnych wartości, $S'$ -- zbiór zwrócony (optymalny dla $v'$).
+Mamy $K v_i' \le v_i < K(v_i' + 1)$, więc
+\[
+  \sum_{i \in S'} v_i \ge K \sum_{i \in S'} v_i' \ge K \sum_{i \in S} v_i' \ge \sum_{i \in S} (v_i - K)
+  \ge \mathrm{OPT} - nK = \mathrm{OPT} - \varepsilon P \ge (1 - \varepsilon)\,\mathrm{OPT}.
+\]
+Czyli na każdym z $n$ przedmiotów tracimy $\le K$, a łącznie $\le \varepsilon P \le \varepsilon\,\mathrm{OPT}$.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+Danych jest $n$ zadań do wykonania. Każde z nich charakteryzuje się czasem wykonania $T_i$ oraz musi być przydzielone do
+jednej z $m$ maszyn (czas wykonania na każdej maszynie jest jednakowy). Celem jest tak przydzielić zadania do maszyn,
+żeby wykonać je jak najszybciej (żeby maksimum z sumy czasów przydzielonych do maszyn było najmniejsze możliwe).
+Pokaż, że jest to problem NP-trudny.
+\end{tresc}
+
+PARTITION (czy da się podzielić liczby $a_1, \ldots, a_n$ na dwie części o równej sumie) to konkretna instancja tego
+problemu: bierzemy $m = 2$ maszyny i zadania $T_i = a_i$. Podział istnieje wtedy i tylko wtedy, gdy optymalny czas
+wynosi $\frac12 \sum_i a_i$. PARTITION jest NP-zupełny, więc nasz problem jest NP-trudny.
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{X}
+\begin{tresc}
+Zaproponuj (wielomianowy) algorytm 2-aproksymacyjny do problemu opisanego w powyższym zadaniu.
+
+Wskazówka: Chodzi o dość naturalnie narzucający się algorytm zachłanny. W dodatku działający w reżimie online
+(i jego sensowną analizę).
+\end{tresc}
+
+\textbf{Algorytm.} Każde z zadań pakujemy do maszyny o najmniejszym sumarycznym czasie (działa online).
+
+\textbf{Analiza.} Mamy dwa dolne ograniczenia:
+\[
+  \mathrm{OPT} \ge \max_i t_i, \qquad \mathrm{OPT} \ge \frac{\sum_i t_i}{m}.
+\]
+Niech maszyna $m_j$ ma sumaryczny czas $T_j$ (maksymalny), a $t_i$ to ostatnie zadanie na $m_j$. Kiedy ustawialiśmy $i$-te
+zadanie, $m_j$ miała najmniejszy czas, czyli $T_j - t_i \le \frac{\sum_{k \ne i} t_k}{m} \le \mathrm{OPT}$, więc
+\[
+  T_j = (T_j - t_i) + t_i \le \mathrm{OPT} + \max_i t_i \le 2\,\mathrm{OPT}.
+\]
+
+%-------------------------------------------------------------------------------
+\zadanie{12}{X}
+\begin{tresc}
+Pokaż, że posortowanie zadań w odpowiedniej kolejności w algorytmie z powyższego zadania prowadzi do uzyskania
+algorytmu $\frac32$-aproksymacyjnego.
+\end{tresc}
+
+Sortujemy zadania malejąco: $t_1 \ge t_2 \ge \ldots \ge t_n$ (LPT -- \emph{longest processing time first}).
+
+\textbf{Obs.} Jeśli zadań jest więcej niż $m$, to $\mathrm{OPT} \ge 2 t_{m+1}$: wśród $m+1$ największych zadań dwa trafią
+na tę samą maszynę, a każde z nich ma czas $\ge t_{m+1}$.
+
+\textbf{Analiza.} Jeśli $n \le m$, to każde zadanie ma własną maszynę i algorytm jest optymalny. W przeciwnym razie
+niech $t_i$ będzie ostatnim zadaniem na maszynie o największym czasie $T_j$. Jeśli $i \le m$, to $t_i$ jest jedynym
+zadaniem na tej maszynie i $T_j = t_i \le \mathrm{OPT}$. Jeśli $i > m$, to $t_i \le t_{m+1} \le \frac{\mathrm{OPT}}{2}$, więc
+jak w poprzednim zadaniu
+\[
+  T_j = (T_j - t_i) + t_i \le \mathrm{OPT} + \frac{\mathrm{OPT}}{2} = \frac32\,\mathrm{OPT}.
+\]

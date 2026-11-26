@@ -25,5 +25,6 @@ Przepisane z odręcznych notatek z ćwiczeń - mogą zawierać drobne błędy.
 | 5 | Przepływy cz. 2 i skojarzenia |
 | 6 | Programowanie liniowe |
 | 7 | Przepływy i skojarzenia ważone |
+| 8 | RMQ i LCA |
 
 </details>

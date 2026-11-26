@@ -1,0 +1,340 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 281-297.
+
+\begin{center}
+\begin{tabular}{|*{11}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 \\ \hline
+X$\sim$ & X & X & PX & X & $\sim$ & -- & X & -- & X & P$\sim$ \\ \hline
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X$\sim$}
+\begin{tresc}
+Na wykładzie analizowaliśmy strukturę \emph{sqrt tree} rozpiętą na statycznej tablicy $A[1 \dots n]$ na przykładzie problemu
+RMQ.
+
+Dla przypomnienia: tablica $A$ dzielona jest na $\sqrt{n}$ bloków o długości $\sqrt{n}$ każdy. W każdym bloku obliczane są
+tablice minimów prefiksowych oraz sufiksowych. Każdy blok oddelegowuje swój minimalny element do mniejszej tablicy rozmiaru
+$\sqrt{n}$, na której budowana jest rekurencyjnie analogiczna struktura.
+
+Na wykładzie pokazano jak zbudować strukturę w czasie i pamięci $\mathcal{O}(n \log\log n)$ oraz osiągnąć czas
+$\mathcal{O}(\log\log n)$.
+
+Zaprezentuj jak w tej strukturze można poprawić czas zapytania do stałego.
+
+\emph{Wskazówka:} Zrealizuj znajdowanie poziomu struktury, który należy odpytać za pomocą operacji bitowych, a nie
+wyszukiwania binarnego. Możesz założyć, że podstawowe operacje bitowe (takie jak xor, and, or lub negacja) na liczbach
+rozsądnego rozmiaru działają w czasie stałym.
+\end{tresc}
+
+Źródło: \url{https://cp-algorithms.com/data_structures/sqrt-tree.html}.
+
+Załóżmy, że $n = 2^{2^k}$, czyli poziomy mają numery $k \in [0 \dots \log\log n]$. Rozmiar bloku na poziomie $k$ wynosi
+\[
+  \frac{2^{2^{k+1}}}{2^{2^k}} = 2^{2^{k+1} - 2^k} = 2^{2^k (2-1)} = 2^{2^k},
+\]
+czyli wszystkie bloki (kubełki) mają rozmiary będące potęgami dwójki.
+
+Streszczenie cp-algorithms: rozmiary bloków zaokrąglamy w górę do potęg dwójki (blok może urosnąć co najwyżej dwukrotnie, więc
+nadal ma rozmiar $O(\sqrt{k})$ i budowa pozostaje liniowa na poziom). Zapytanie $[l, r]$ (indeksy od $0$) mieści się w całości
+w jednym bloku rozmiaru $2^k$ wtedy i tylko wtedy, gdy $l$ i $r$ różnią się tylko na $k$ najmłodszych bitach, czyli
+$l \oplus r < 2^k$. Np.~dla $k = 4$, $l = 39 = 100111_2$, $r = 46 = 101110_2$: bloki rozmiaru $16$ pokrywają przedziały
+$0$--$15$, $16$--$31$, \dots, a $l$ i $r$ mają równe wszystkie bity poza czterema najmłodszymi, więc leżą w jednym bloku.
+Poziom do odpytania wyznaczamy więc z najwyższego zapalonego bitu $l \oplus r$ (z tablicy spamiętanej dla wszystkich liczb
+do $n$ albo z instrukcji procesora), a potem z drugiej spamiętanej tablicy: ,,najwyższy bit $\mapsto$ poziom''.
+
+\rozwcw{} Jeżeli mamy drzewo rekursji, to zapytanie jest przedziałem wyznaczonym przez 2 liście -- chcemy znaleźć ich LCA.
+Liczymy xor tych liści i to (najwyższy zapalony bit) będzie dyktować poziom oraz kubełek, w którym mamy pytać. Na tym
+poziomie $l$ i $r$ leżą w tym samym bloku, ale w różnych podblokach, więc odpowiedź to minimum z: sufiksu podbloku $l$,
+prefiksu podbloku $r$ oraz (spamiętanego) minimum podbloków pomiędzy -- czas $O(1)$.
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Zaproponuj jak zrealizować (w czasie $\mathcal{O}(\sqrt{n} \log\log n)$) operację $\mathrm{assign}(l, r, x)$, która pozwala
+zmienić wszystkie elementy $A[l], A[l+1], \dots, A[r]$ na $x$ w strukturze z powyższego zadania, bez pogorszenia pozostałych
+parametrów (czyli zużycia pamięci oraz czasu zapytania).
+\end{tresc}
+
+Źródło: \url{https://cp-algorithms.com/data_structures/sqrt-tree.html}.
+
+Kubełki mają rozmiar $\sqrt{n}$. Rodzaje zapytań (przedziałów $[l, r]$):
+\begin{enumerate}
+  \item wewnątrz kubełkowe,
+  \item całe kubełki $+$ prefiks $+$ sufiks.
+\end{enumerate}
+
+Aktualizacja:
+\begin{enumerate}
+  \item Przechodzimy po wszystkich elementach (wewnątrz kubełka) i zmieniamy wartość -- $O(\sqrt{n})$ -- plus globalnie
+    zmieniamy (poprawiamy wyższe poziomy) -- $O(\sqrt{n} \log\log n)$.
+  \item Dla całych kubełków: zmieniamy tylko globalnie, $O(\sqrt{n} \log\log n)$ (,,leniwie'': przy kolejnej zmianie
+    będziemy pushować zmiany do kubełka).
+  \item Dla prefiksu i sufiksu: $O(\sqrt{n}) + O(\sqrt{n} \log\log n)$ -- przebudowa wewnętrznego drzewa przedziałowego.
+\end{enumerate}
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{X}
+\begin{tresc}
+Na wykładzie pokazano ideę rozwiązania wariantu offline problemu RMQ (w którym jest statyczna tablica i wszystkie zapytania są
+dane z góry) za pomocą struktury Union-Find.
+
+Dopracuj szczegóły tej idei, w szczególności pokaż jak można zaprzęgnąć do rozwiązania zadania strukturę Union-Find
+z obiema optymalizacjami: kompresją ścieżki i łączeniem według rang.
+\end{tresc}
+
+Dla naszego aktualnego korzenia chcemy pamiętać, co jest jego ,,prawdziwym korzeniem'', czyli co jest najmniejszą wartością
+w całym drzewie. Kompresje już nam nie przeszkadzały (bo tak naprawdę szukamy minimum), a teraz balansowanie też nam nie
+przeszkadza, bo korzeń zawsze zna prawdziwy wynik.
+
+\begin{uzup}
+Pełny algorytm: przeglądamy tablicę od lewej, dla kolejnego $r$ trzymamy stos indeksów, na których wartości rosną (minima
+sufiksów $A[\cdot..r]$). Każdy indeks na stosie reprezentuje zbiór w Union-Find: wszystkie indeksy $i$, dla których
+$\min A[i..r]$ jest na tej pozycji. Dodając $A[r]$, zdejmujemy ze stosu elementy większe od $A[r]$ i łączymy ich zbiory ze
+zbiorem $\{r\}$; korzeń połączonego zbioru (dowolny, wybrany wg rang) zapamiętuje ,,prawdziwego reprezentanta'' $r$. Potem
+odpowiadamy na zapytania $(l, r)$ kończące się w $r$: wynik to $A[\mathrm{rep}[\mathrm{find}(l)]]$. Dla tablicy
+$7\ 5\ 6\ 4\ 7\ 9\ 8$ po przetworzeniu wszystkich elementów zbiory to $\{1,2,3,4\}$ (reprezentant $4$, wartość $4$),
+$\{5\}$, $\{6, 7\}$ (reprezentant $7$, wartość $8$). Czas: $O((n + q)\,\alpha(n))$.
+\end{uzup}
+
+\rozwcw{} \textbf{Interval Union-Find} -- działa w czasie $O(n)$: Union w zamortyzowanym $O(1)$ oraz Find w pesymistycznym
+$O(1)$.
+
+Aby Find działało w $O(1)$, każdy element pamięta, w jakim zbiorze jest (np.~najmniejszy element zbioru). Wtedy Union kosztuje
+$O(k \log k)$ (łączenie mniejszego do większego). Potrzebujemy teraz naszej struktury na blokach o długości ok.~$\log n$:
+\begin{itemize}
+  \item $1$ oznaczamy początki bloków z Interval UF (początki przedziałów-zbiorów), $\mathrm{find}(x)$ to najbliższa $1$
+    na lewo/prawo od $x$;
+  \item szukamy najbliższej $1$:
+    \begin{itemize}
+      \item w tym samym bloku -- mamy z tablicami (blok mieści się w słowie maszynowym, operacje bitowe/tablice spamiętane);
+      \item w kolejnym bloku -- też mamy z tablicami;
+      \item dużo bloków dalej -- chcemy szybko przeskoczyć ciąg bloków z samymi zerami: robimy rekurencyjnie naszą
+        konstrukcję (Union-Find z łączeniem mniejszego do większego na $n / \log n$ blokach), aby znajdować bloki
+        z jedynkami.
+    \end{itemize}
+\end{itemize}
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{P}
+\begin{tresc}
+Zaprezentuj rozwiązanie do problemu LCA (w wariancie offline, w którym wszystkie zapytania są dane z góry) oparte o podobną
+technikę.
+
+\emph{Uwaga:} Chodzi o algorytm Tarjana.
+\end{tresc}
+
+Źródło: \url{https://cp-algorithms.com/graph/lca_tarjan.html}. Algorytm (DFS z Union-Find):
+
+\begin{algorithm}[H]
+  \SetKwFunction{DFS}{dfs}
+  \SetKwProg{Fn}{procedure}{:}{}
+  \Fn{\DFS{$v$}}{
+    $\mathrm{visited}[v] \gets \mathrm{true}$; \ $\mathrm{ancestor}[v] \gets v$\;
+    \ForEach{dziecko $u$ wierzchołka $v$}{
+      \DFS{$u$}\;
+      $\mathrm{union}(v, u)$\;
+      $\mathrm{ancestor}[\mathrm{find}(v)] \gets v$\;
+    }
+    \ForEach{zapytanie $(v, w)$}{
+      \If{$\mathrm{visited}[w]$}{
+        $\mathrm{LCA}(v, w) \gets \mathrm{ancestor}[\mathrm{find}(w)]$\;
+      }
+    }
+  }
+\end{algorithm}
+Zbiór zawierający $w$ to odwiedzone już poddrzewo wiszące pod pewnym wierzchołkiem na ścieżce z korzenia do $v$, a jego
+$\mathrm{ancestor}$ to właśnie ten wierzchołek -- najniższy wspólny przodek $v$ i $w$.
+
+\rozwcw{} Tutaj też można zastosować liniowy Union-Find (z poprzedniego zadania), tylko trzeba to drzewo podzielić jakoś na
+spójne przedziały (zwykły preorder nie działa!) -- robi się to jakimiś blokami, do których wrzucamy krawędzie.
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{X}
+\begin{tresc}
+Zaproponuj strukturę do zarządzania dynamiczną permutacją $\pi$ elementów zbioru $\{1, 2, \dots, n\}$ z:
+\begin{itemize}
+  \item operacją $\mathrm{swap}(i, j)$, która zamienia elementy na pozycjach $i$ oraz $j$ ($\pi[i] \leftrightarrow \pi[j]$),
+  \item zapytaniem $\mathrm{query}(z, k)$, która oblicza najmniejszą wartość spośród
+    \[\{z, \pi[z], \pi[\pi[z]], \dots, \pi^k[z]\}.\]
+\end{itemize}
+Oba powyższe mają działać w czasie $\mathcal{O}(\sqrt{n})$, a struktura ma zajmować $\mathcal{O}(n)$ pamięci.
+
+\emph{Wskazówka:} Rozważ zastosowanie struktury do binary lifting, w której są tylko skoki o $\sqrt{n}$.
+\end{tresc}
+
+Dla każdego $z$ trzymamy skok o $\sqrt{n}$ i minimum po drodze:
+\[
+  \mathrm{jump}[z] = \min_{i = 0, \dots, \sqrt{n}} \pi^i(z) \quad (\text{oraz cel skoku } \pi^{\sqrt{n}}(z)).
+\]
+Zapytanie: skaczemy o $\sqrt{n}$, póki się da, i trzymamy minimum, a resztę (mniej niż $\sqrt{n}$ kroków) robimy pojedynczo --
+$O(k / \sqrt{n} + \sqrt{n}) = O(\sqrt{n})$.
+
+Przy zmianie elementu musimy pójść o $\sqrt{n}$ do tyłu (po $\pi^{-1}$, które też trzymamy) i $\sqrt{n}$ do przodu, obliczyć
+minima prefiksowe i sufiksowe, i je zmergować -- tylko skoki z tych $\sqrt{n}$ poprzedników ,,przechodzą'' przez zmienioną
+krawędź $i \to j$.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, v/.style={circle,fill,inner sep=1pt}, x=0.7cm]
+  \foreach \x in {0,...,10} \node[v] (n\x) at (\x,0) {};
+  \foreach \x [evaluate=\x as \y using int(\x+1)] in {0,...,9} \draw[->] (n\x) -- (n\y);
+  \node[below] at (n5) {$i \to j$};
+  \draw[decorate,decoration={brace,mirror,amplitude=5pt}] (0,-0.6) -- (4.8,-0.6) node[midway,below=5pt] {$\sqrt{n}$};
+  \draw[decorate,decoration={brace,mirror,amplitude=5pt}] (5.2,-0.6) -- (10,-0.6) node[midway,below=5pt] {$\sqrt{n}$};
+\end{tikzpicture}
+\end{center}
+
+\rozwcw{} Potrzebna jest struktura do pamiętania minimum na ostatnich $k$ elementach (okno przesuwne): trzymamy je np.~w
+kolejce; kiedy przychodzi nowy element, dopóki ten nowy jest mniejszy, wyrzucamy elementy z końca (one są zbędne). Z początku
+wyrzucamy elementy starsze niż $k$. Dzięki temu przeliczenie $\mathrm{jump}$ dla $2\sqrt{n}$ elementów kosztuje $O(\sqrt{n})$.
+
+Ciekawsze zadanie: zamiast permutacji mamy funkcję.
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{XP$\sim$}
+\begin{tresc}
+Dopracuj szczegóły i przeanalizuj strukturę do binary lifting w liniowej pamięci i logarytmicznym czasie zapytania (chodzi
+o strukturę, w której węzeł $u$, podpinany do rodzica $p$, otrzymuje skok do $\mathrm{jump}(\mathrm{jump}(p))$, jeżeli
+$\mathrm{depth}(p) - \mathrm{depth}(\mathrm{jump}(p)) = \mathrm{depth}(\mathrm{jump}(p)) -
+\mathrm{depth}(\mathrm{jump}(\mathrm{jump}(p)))$, albo skok do $p$ w przeciwnym przypadku).
+
+Uzasadnij, że czas zapytania o $\mathrm{parent}^k(\cdot)$ jest $\mathcal{O}(\log n)$ dla dowolnego $k \leqslant n$.
+\end{tresc}
+
+Źródło: \url{https://codeforces.com/blog/entry/100826}.
+
+\rozwcw{} Dowód: zobaczmy, jak to wygląda w najgorszym przypadku. Długości skoków na ścieżce do korzenia wyglądają tak:
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=0.45cm]
+  \foreach \a/\b in {0/1,1/2,2/3,3/6,6/9,9/16,16/23}
+    \draw[->] (\a,0) to[out=70,in=110] (\b,0);
+  \foreach \a in {0,1,2,3,6,9,16,23} \fill (\a,0) circle (1pt);
+\end{tikzpicture}
+\end{center}
+Na pewno nie będzie 3 skoków takich samych z rzędu (dwa równe skoki o długości $d$ sklejają się w skok $2d+1$). Czyli najpierw
+długości skoków są rosnące, a później malejące (mamy takie 2 fazy podróży). Widać, że w pierwszej fazie długości rosną
+wykładniczo, a w drugiej też maleją (szybko).
+
+\begin{uzup}
+Zapytanie: idąc w górę po $\mathrm{parent}^k(u)$, bierzemy skok, jeżeli nie przeskakuje celu, a w przeciwnym razie idziemy do
+rodzica. Długości skoków mają postać $2^i - 1$; w pierwszej fazie (skoki brane) każda długość występuje co najwyżej dwa razy,
+więc jest ich $O(\log n)$; w drugiej fazie, po każdym ,,odrzuconym'' skoku i przejściu do rodzica, kolejny skok ma długość
+co najwyżej o rząd mniejszą, więc też $O(\log n)$ kroków. Pamięć: jeden wskaźnik na wierzchołek.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{P$\sim$}
+\begin{tresc}
+Zaprezentuj algorytm/strukturę danych do odpowiadania na zapytania $\mathrm{parent}^k(u)$ w statycznym ukorzenionym drzewie.
+
+Zapytania powinny działać w czasie stałym, a czas i pamięć preprocessingu powinna być liniowa od rozmiaru drzewa.
+
+\emph{Wskazówka:} Chodzi o strukturę do problemu \emph{level ancestor query}. Jedno z akceptowalnych rozwiązań działa z użyciem
+podobnych technik jak zaprezentowane na wykładzie do problemu RMQ (Euler tour i sztuczka czterech Rosjan).
+\end{tresc}
+
+\rozwcw{} (z Wikipedii) \textbf{Ladder decomposition.} Dla wierzchołka-korzenia bierzemy jakiś najgłębszy dla niego liść; ta
+ścieżka to \emph{ladder} (drabina) -- rekurencyjnie dzielimy drzewo na takie najdłuższe ścieżki. Jeżeli szukany wierzchołek
+jest na drabinie, to jakiś tablicą $O(1)$.
+
+Jak go nie ma: mamy $\log n$ za pomocą ladder decomposition (drabiny przedłużone w górę o swoją długość). Aby mieć $O(1)$,
+robimy binary lifting od liści: skaczemy o największą potęgę dwójki z $k$ -- trafiamy co najmniej do wysokości $k/2$, a stamtąd
+musi istnieć ladder długości $k/2$, więc mamy czas $O(1)$.
+
+Teraz musimy naprawić pamięć, bo aktualnie jest $n \log n$.
+
+\begin{uzup}
+Naprawa pamięci (Bender--Farach-Colton, ,,ladder + jump pointers + macro-micro''): tablice skoków potęgowych trzymamy tylko dla
+$O(n / \log n)$ ,,liści-makro'' (wierzchołków, które mają co najmniej $\frac14 \log n$ potomków w odpowiednim sensie), co daje
+pamięć $O(n)$. Pozostałe wierzchołki leżą w małych poddrzewach rozmiaru $O(\log n)$; tych kształtów jest $O(\sqrt{n})$, więc
+odpowiedzi dla nich spamiętujemy tablicowo (sztuczka czterech Rosjan).
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{X}
+\begin{tresc}
+Dane jest statyczne ukorzenione drzewo oraz zapytania $\mathrm{distance}(u, v)$ o długość ścieżki między wierzchołkami $u$ i $v$
+(w sensie liczby krawędzi). Zaproponuj odpowiedni preprocessing drzewa i strukturę danych (w liniowym czasie i liniowej
+pamięci), która pozwoli rozwiązywać zapytania w czasie stałym.
+\end{tresc}
+
+Musimy wiedzieć, jak są umiejscowione wierzchołki względem korzenia $\to$ weźmy LCA (liniowy preprocessing, zapytanie $O(1)$
+-- z wykładu) i wiemy, w którym z 3 przypadków jesteśmy.
+
+$\mathrm{dist}[u]$ -- dystans między $u$ a korzeniem; pamięć $O(n)$, czas $O(n)$ (DFS).
+\begin{enumerate}
+  \item $u$ i $v$ w różnych poddrzewach korzenia $R$ ($\mathrm{LCA} = R$): $\mathrm{dist}[u] + \mathrm{dist}[v]$;
+  \item $v$ jest przodkiem $u$: $\mathrm{dist}[u] - \mathrm{dist}[v]$;
+  \item ogólnie: $\mathrm{dist}[u] + \mathrm{dist}[v] - 2 \cdot \mathrm{dist}[\mathrm{LCA}(u, v)]$.
+\end{enumerate}
+(Przypadek 3 obejmuje oba poprzednie.)
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{?!}
+\begin{tresc}
+Sprawdź, że dowolne przesunięcie cykliczne ścieżki Eulera na drzewie (ciągu $2n - 1$ kolejno odwiedzonych wierzchołków drzewa
+podczas wykonania algorytmu DFS, jak na wykładzie) jest też poprawną ścieżką Eulera na drzewie.
+\end{tresc}
+
+\emph{Errata od prowadzącego:} W zadaniu 9 Euler toura rozumiemy bardziej jako ciąg krawędzi niż ciąg wierzchołków. Łatwo
+naprawicie treść zadania, żeby w ogóle to była prawda.
+
+\begin{uzup}
+W wersji ,,wierzchołkowej'' teza jest fałszywa: dla drzewa z jedną krawędzią $a - b$ ścieżka to $a\,b\,a$, a jej przesunięcie
+$b\,a\,a$ nie jest nawet spacerem. W wersji ,,krawędziowej'' ścieżka Eulera to cykl długości $2n-2$ przechodzący każdą
+krawędź drzewa raz w każdą stronę (DFS wraca do korzenia). Przesunięcie cykliczne cyklu jest tym samym cyklem z innym punktem
+startu, więc nadal przechodzi każdą krawędź dokładnie raz w każdą stronę -- jest to ścieżka Eulera drzewa ukorzenionego
+w nowym wierzchołku startowym (z dokładnością do kolejności odwiedzania dzieci).
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+Zaproponuj wydajną metodę obliczania LCA dwóch wierzchołków w drzewie, w którym zbiór krawędzi pozostaje cały czas ten sam,
+jednak wybór korzenia jest inny z każdym zapytaniem.
+\end{tresc}
+
+Oznaczmy przez $\mathrm{LCA}(r, u, v)$ LCA wierzchołków $u, v$ przy korzeniu $r$; strukturę LCA budujemy raz, dla stałego
+korzenia. Sprawdzamy:
+\[
+  \mathrm{LCA}(u, v), \qquad \mathrm{LCA}(r, v), \qquad \mathrm{LCA}(r, u)
+\]
+-- ten węzeł, który jest inny od pozostałych dwóch, jest rozwiązaniem (jeżeli wszystkie trzy są równe, to wynikiem jest ta
+wspólna wartość). Przypadki:
+\begin{itemize}
+  \item jeśli $r$ jest w poddrzewie $\mathrm{LCA}(u, v)$: $r$;
+  \item jeśli $\mathrm{LCA}(u, v)$ jest w poddrzewie $r$: $\mathrm{LCA}(u, v)$;
+  \item jeśli $r$ jest w poddrzewie $u$ lub $v$: $u$ lub $v$;
+  \item jeśli $r$ jest odgałęzieniem z $\mathrm{LCA}(u, v)$: $\mathrm{LCA}(r, u)$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[level distance=0.9cm, level 1/.style={sibling distance=1.6cm}, level 2/.style={sibling distance=1cm},
+  every node/.style={font=\small}]
+  \node {1} child {node[draw,circle,inner sep=1pt] {2} child {node {4}} child {node {5}}} child {node {3}};
+\end{tikzpicture}
+\end{center}
+Przykład (stały korzeń $1$): $\mathrm{LCA}(r{=}3;\ 4, 5)$: $\mathrm{LCA}(4, 5) = 2$, $\mathrm{LCA}(3, 4) = 1$,
+$\mathrm{LCA}(3, 5) = 1$, więc wynikiem jest $2$ -- i rzeczywiście, przy korzeniu $3$ ścieżki do $4$ i $5$ rozchodzą się
+w $2$.
+
+\begin{uzup}
+Pierwszy przypadek jest prawdziwy tylko wtedy, gdy $r$ leży na ścieżce $u - v$; jeżeli $r$ jest w poddrzewie
+$\mathrm{LCA}(u, v)$ ,,z boku'', to wynikiem jest wierzchołek, w którym ścieżka do $r$ odgałęzia się od ścieżki $u - v$
+(głębszy z $\mathrm{LCA}(r, u)$, $\mathrm{LCA}(r, v)$). Liczby w przykładzie z notatek były pomieszane (policzone dla różnych korzeni); tutaj są przeliczone dla stałego korzenia $1$.
+Uzasadnienie reguły ,,najgłębszy z trzech'': wśród trzech par LCA (przy dowolnym stałym korzeniu) zawsze co najmniej dwa są
+równe, a trzeci jest głębszy lub równy -- to właśnie środek (mediana) trójki $r, u, v$ w drzewie, czyli punkt, w którym
+ścieżki $r \to u$ i $r \to v$ się rozchodzą. Czas zapytania: trzy zapytania LCA, $O(1)$.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{P$\sim$}
+\begin{tresc}
+Zaprezentuj (inne niż na wykładzie) optymalne rozwiązanie do problemu RMQ.
+
+\emph{Uwaga:} Chodzi o rozwiązanie z pracy Durocher, Singh \emph{A simple linear-space data structure for constant-time range
+minimum query}.
+\end{tresc}
+
+W notatkach jest tylko załączona praca (,,paper.pdf''), bez rozwiązania.

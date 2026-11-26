@@ -1,0 +1,553 @@
+% Źródło: OneNote "Zaawansowane Algorytmy i Struktury Danych", sekcja Ćwiczenia, strony 254-280.
+
+\begin{center}
+\begin{tabular}{|*{13}{c|}}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 \\ \hline
+X & X & X & X & X & -- & X & X & -- & X & -- & -- & -- \\ \hline
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{1}{X}
+\begin{tresc}
+Pokaż jak rozwiązać problem znajdowania najtańszego skojarzenia doskonałego w grafie dwudzielnym za pomocą algorytmów
+na najtańszy maksymalny przepływ.
+\end{tresc}
+
+Dokładnie tak samo jak przy zwykłym skojarzeniu (lista 5): dla $G = (L \cup R, E)$ budujemy sieć
+\begin{itemize}
+  \item $s \to u$ dla $u \in L$: przepustowość $1$, koszt $0$,
+  \item $u \to v$ dla $\{u, v\} \in E$, $u \in L$, $v \in R$: przepustowość $1$, koszt $w(u, v)$,
+  \item $v \to t$ dla $v \in R$: przepustowość $1$, koszt $0$.
+\end{itemize}
+Liczymy najtańszy maksymalny przepływ (całkowitoliczbowy, bo przepustowości są całkowite). Skojarzenie doskonałe istnieje
+wtedy i tylko wtedy, gdy wartość przepływu wynosi $|L| = |R|$, a krawędzie środkowe z przepływem $1$ tworzą wtedy skojarzenie
+doskonałe, którego waga jest równa kosztowi przepływu. Jest ono więc najtańsze.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, v/.style={circle,fill,inner sep=1.2pt}, x=1.4cm, y=0.6cm]
+  \node[v,label=left:$s$] (s) at (0,0) {};
+  \node[v,label=right:$t$] (t) at (5,0) {};
+  \foreach \i in {1,...,4} {
+    \node[v] (la\i) at (1.5,2.5-\i*1.0-0.0) {};
+    \node[v] (ra\i) at (3.5,2.5-\i*1.0-0.0) {};
+    \draw[->] (s) -- node[above,font=\scriptsize,pos=0.6] {} (la\i);
+    \draw[->] (ra\i) -- (t);
+  }
+  \draw[->] (la1) -- (ra2); \draw[->] (la1) -- (ra1); \draw[->] (la2) -- (ra3);
+  \draw[->] (la3) -- (ra1); \draw[->] (la3) -- (ra4); \draw[->] (la4) -- (ra2);
+  \node[font=\scriptsize] at (0.75,1.4) {$1\,(0)$};
+  \node[font=\scriptsize] at (2.5,1.9) {$1\,(w)$};
+  \node[font=\scriptsize] at (4.25,1.4) {$1\,(0)$};
+\end{tikzpicture}
+\end{center}
+
+%-------------------------------------------------------------------------------
+\zadanie{2}{X}
+\begin{tresc}
+Niech $G$ oznacza ważoną sieć przepływową, $f$ oraz $f'$ są przepływami w $G$, a $g$ jest przepływem w $G_f$. Uzasadnij
+następujące fakty:
+\begin{itemize}
+  \item $\mathrm{cost}(f' - f) = \mathrm{cost}(f') - \mathrm{cost}(f)$,
+  \item $\mathrm{cost}(f + g) = \mathrm{cost}(f) + \mathrm{cost}(g)$,
+  \item $(G_f)_g = G_{f+g}$ (jeżeli skombinować ze sobą krawędzie między tymi samymi parami wierzchołków o tych samych kosztach).
+\end{itemize}
+\end{tresc}
+
+Niech $a(u, v)$ oznacza koszt krawędzi; w sieci residualnej krawędź odwrotna ma koszt $a(v, u) = -a(u, v)$.
+
+\textbf{Pierwszy fakt} -- z liniowości:
+\begin{align*}
+  \mathrm{cost}(f' - f) &= \sum a(u,v)\,\bigl(f'(u,v) - f(u,v)\bigr) \\
+  &= \sum a(u,v) f'(u,v) - \sum a(u,v) f(u,v) = \mathrm{cost}(f') - \mathrm{cost}(f).
+\end{align*}
+
+\textbf{Drugi fakt.} Przepływ $g$ w $G_f$ może iść po krawędzi $(u,v)$ i po krawędzi odwrotnej $(v,u)$; w $G$ daje to
+łącznie $g(u,v) - g(v,u)$ (,,$g$ skompresowane''). Zatem
+\begin{align*}
+  \mathrm{cost}(f + g) &= \sum_{e \in G} a(u,v)\,\bigl(f(u,v) + g(u,v) - g(v,u)\bigr) \\
+  &= \sum_{e \in G} a(u,v) f(u,v) + \sum_{e \in G_f} a(e)\, g(e) = \mathrm{cost}(f) + \mathrm{cost}(g),
+\end{align*}
+bo składnik $-a(u,v)\,g(v,u)$ to dokładnie koszt przepływu $g$ po krawędzi odwrotnej $(v,u) \in G_f$ o koszcie $-a(u,v)$.
+
+\textbf{Trzeci fakt.} $(G_f)_g$ to sieć residualna sieci residualnej $G_f$ z dodatkowym przepływem $g$. Patrzymy na jedną
+krawędź $(u,v)$ z $G$ o przepustowości $c$:
+\begin{itemize}
+  \item w $G_f$: krawędź $u \to v$ o przepustowości $c - f$ i krawędź $v \to u$ o przepustowości $f$;
+  \item w $(G_f)_g$, gdzie $g = g'' - g'$ ($g''$ -- przepływ po $u \to v$, $g'$ -- po $v \to u$): krawędzie
+    $u \to v$ o przepustowościach $c - f - g''$ oraz $g'$ (residuum krawędzi odwrotnej), a $v \to u$ o przepustowościach $g''$
+    oraz $f - g'$. Po połączeniu: $u \to v$ ma $c - f - (g'' - g') = c - f - g$, a $v \to u$ ma $f + (g'' - g') = f + g$;
+  \item w $G_{f+g}$: $u \to v$ ma $c - (f + g)$, a $v \to u$ ma $f + g$.
+\end{itemize}
+Koszty się zgadzają (krawędzie ,,w przód'' mają koszt $a$, ,,w tył'' $-a$). W skrócie, przepustowości residualne:
+\begin{align*}
+  c_f(u,v) &= c(u,v) - f(u,v), \\
+  c_{f,g}(u,v) &= c_f(u,v) - g(u,v) = c(u,v) - f(u,v) - g(u,v) \\
+  &= c(u,v) - (f+g)(u,v) = c_{f+g}(u,v).
+\end{align*}
+
+%-------------------------------------------------------------------------------
+\zadanie{3}{X}
+\begin{tresc}
+Rozważmy najprostszy algorytm na znajdowanie najtańszego maksymalnego przepływu oparty o systematyczne powiększanie
+przepływu wzdłuż najtańszej ścieżki w sieci residualnej. Pokaż, że istnieją sieci, w których liczba iteracji takiego
+algorytmu jest wykładnicza względem jej rozmiaru.
+\end{tresc}
+
+Bierzemy klasyczny ,,romb'' z algorytmu Forda--Fulkersona i dobieramy koszty tak, żeby ścieżka przez środkową krawędź
+była zawsze (co najmniej remisowo) najtańsza:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, v/.style={circle,fill,inner sep=1.2pt}, x=1.6cm, y=1.1cm]
+  \node[v,label=left:$s$] (s) at (0,0) {};
+  \node[v,label=above:$a$] (a) at (1.5,1) {};
+  \node[v,label=below:$b$] (b) at (1.5,-1) {};
+  \node[v,label=right:$t$] (t) at (3,0) {};
+  \draw[->] (s) -- node[above left,font=\small] {$F\ (1)$} (a);
+  \draw[->] (s) -- node[below left,font=\small] {$F\ (1)$} (b);
+  \draw[->] (a) -- node[above right,font=\small] {$F\ (1)$} (t);
+  \draw[->] (b) -- node[below right,font=\small] {$F\ (1)$} (t);
+  \draw[->] (a) -- node[right,font=\small] {$1\ (0)$} (b);
+\end{tikzpicture}
+\end{center}
+(przy krawędziach: przepustowość (koszt)). Wszystkie ścieżki $s \to t$, również $s\,a\,b\,t$ oraz, w sieci residualnej,
+$s\,b\,a\,t$ (krawędź $b \to a$ ma koszt $0$), mają koszt $2$, więc algorytm może na przemian wybierać $s\,a\,b\,t$ i
+$s\,b\,a\,t$, za każdym razem powiększając przepływ o $1$. Wykona wtedy $2F$ iteracji, a rozmiar sieci to $O(\log F)$.
+
+W notatkach jest też szkic sieci z dwoma ,,łańcuchami'' krawędzi o przepustowościach $1$ i $2^n$ połączonych krzyżującymi się
+krawędziami $2^n$ (wszystkie koszty jednostkowe), który ma wymuszać wykładniczo wiele iteracji bez polegania na remisach.
+
+\begin{uzup}
+Przykład z rombem korzysta z tego, że algorytm źle rozstrzyga remisy. Konstrukcje, w których najtańsza ścieżka jest zawsze
+jednoznaczna, a liczba iteracji i tak jest wykładnicza, podał Zadeh (1973, ,,A bad network problem for the simplex method
+and other minimum cost flow algorithms''). Szkic z notatek nie jest dokończony.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{4}{X}
+\begin{tresc}
+Dopracuj szczegóły użycia sztuczki Johnsona na znajdowanie najkrótszej ścieżki w kolejnych sieciach residualnych
+występujących w podstawowym algorytmie jak z poprzedniego zadania.
+
+\emph{Prośba:} Postaraj się, aby czas obliczania poprawnych potencjałów w zmieniających się sieciach residualnych nie
+zdominował złożoności czasowej algorytmu.
+\end{tresc}
+
+Dla potencjału $p$ krawędź $(u,v)$ o koszcie $c$ dostaje koszt zredukowany $c' = c + p(u) - p(v)$; koszt każdej ścieżki
+$s \to t$ zmienia się o stałą $p(s) - p(t)$, więc najkrótsze ścieżki się nie zmieniają, a jeżeli $c' \ge 0$, to możemy użyć
+Dijkstry.
+
+Niech $d(v)$ będzie odległością od $s$ (Dijkstrą, w kosztach zredukowanych). Dla każdej krawędzi residualnej $(u,v)$ mamy
+\[
+  d(v) \le d(u) + c' \qquad\text{czyli}\qquad d(v) - d(u) \le c',
+\]
+więc nowy potencjał $p'(v) = p(v) + d(v)$ daje znowu nieujemne koszty zredukowane: $c'' = c' - (d(v) - d(u)) \ge 0$.
+Krawędzie na najkrótszej ścieżce mają $d(v) = d(u) + c'$, czyli $c'' = 0$; po powiększeniu pojawiają się krawędzie do nich
+odwrotne, o koszcie $-c'' = 0$, więc też jest dobrze. Wierzchołki można przetwarzać w kolejności rosnących $d(v)$ (tak jak
+wychodzą z Dijkstry), czyli nowe potencjały dostajemy za darmo.
+
+\begin{uzup}
+Podsumowanie algorytmu:
+\begin{enumerate}
+  \item początkowy potencjał: $p \equiv 0$, jeżeli koszty są nieujemne; w przeciwnym razie (brak ujemnych cykli) jeden
+    Bellman--Ford z $s$, $O(VE)$;
+  \item powtarzaj: Dijkstra w $G_f$ z kosztami $c + p(u) - p(v)$; jeżeli $t$ nieosiągalne -- koniec; inaczej powiększ
+    przepływ wzdłuż najkrótszej ścieżki i ustaw $p(v) \mathrel{+}= d(v)$ (dla wierzchołków nieosiągalnych można dodać
+    $d(t)$, to też zachowuje nieujemność).
+\end{enumerate}
+Aktualizacja potencjałów kosztuje $O(V)$ na iterację, więc całość to $O(VE + F \cdot (E + V\log V))$, gdzie $F$ -- liczba
+iteracji (np.~wartość przepływu dla całkowitych przepustowości).
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{5}{X}
+\begin{tresc}
+Niech $G$ jest ważoną siecią przepływową, w której nie ma cykli o ujemnej wadze. Pokaż, że podczas wykonania podstawowego
+algorytmu jak z poprzedniego zadania, w kolejnych sieciach residualnych również nie ma cykli o ujemnej wadze.
+\end{tresc}
+
+\textbf{Intuicja.} Załóżmy nie wprost, że po powiększeniu wzdłuż najkrótszej ścieżki $P$ powstał ujemny cykl $C$. Przed
+powiększeniem go nie było, więc $C$ musi używać krawędzi odwrotnej do jakiegoś fragmentu $P$ (o koszcie $-w$, gdzie $w$ to
+koszt tego fragmentu $P$). Ścieżka $P$ wyglądała więc jak $a$, potem fragment $w$, potem $b$, a cykl $C$ to fragment $-w$
+plus reszta o koszcie $w'$, gdzie $w' - w < 0$. Wtedy jednak istniała ścieżka $a$, potem $w'$, potem $b$, która jest tańsza
+od $P$ -- sprzeczność z wyborem najkrótszej ścieżki.
+
+\textbf{Formalnie.} Niech $f' = f + g$, gdzie $g$ to przepływ wzdłuż $P$. Korzystamy z twierdzenia z wykładu: przepływ jest
+najtańszy wśród przepływów o tej wartości $\iff$ w jego sieci residualnej nie ma ujemnego cyklu.
+\begin{itemize}
+  \item Załóżmy, że $(G_{f'}, a_{f'})$ ma ujemny cykl $C$, $a_{f'}(C) < 0$.
+  \item W $G_f$ nie było ujemnego cyklu, więc $C \not\subseteq G_f$, czyli $\exists (u,v) \in C$ z $g(v,u) > 0$, tzn.
+    $(v,u) \in P$.
+  \item $P' := P \cup C$ to marszruta z $s$ do $t$. Dla każdej $(u,v) \in P' \setminus E_f$ mamy $(v,u) \in P$. Po usunięciu
+    wszystkich takich par przeciwnych krawędzi zostaje marszruta $P''$ z $s$ do $t$ w $G_f$, przy czym
+    \[
+      a_f(P'') = a_f(P) + a_f(C) - [\text{koszt usuniętych par}] = a_f(P) + \underbrace{a_f(C)}_{<0} - 0,
+    \]
+    bo każda usunięta para ma koszt $a + (-a) = 0$.
+  \item Zatem $a_f(P'') < a_f(P)$, a $P''$ zawiera ścieżkę $s \to t$ nie droższą od siebie (w $G_f$ nie ma ujemnych cykli),
+    co przeczy temu, że $P$ była najkrótsza.
+\end{itemize}
+
+\rozwcw{} Pokazujemy od razu mocniejszą rzecz: każdy przepływ budowany przez algorytm jest najtańszy wśród przepływów o swojej
+wartości (a więc, z twierdzenia, jego sieć residualna nie ma ujemnych cykli).
+
+Niech $f^*_h$ -- najtańszy przepływ o wartości $h$. Powiększamy go wzdłuż najkrótszej ścieżki (o koszcie $d$) do przepływu
+$g$ o wartości $l > h$:
+\[
+  \mathrm{cost}(g) = \mathrm{cost}(f^*_h) + (l - h)\, d.
+\]
+Niech $f^*_l$ -- dowolny najtańszy przepływ o wartości $l$. Wtedy $\Delta f = f^*_l - f^*_h$ jest przepływem w $G_{f^*_h}$
+o wartości $l - h$ i z poprzedniego zadania $\mathrm{cost}(f^*_l) = \mathrm{cost}(f^*_h) + \mathrm{cost}(\Delta f)$.
+Rozkładamy $\Delta f$ na ścieżki i cykle:
+\[
+  \Delta f = \sum_{\text{ścieżki}} + \sum_{\text{cykle}},
+\]
+cykle mają nieujemny koszt (w $G_{f^*_h}$ nie ma ujemnych cykli, bo $f^*_h$ jest najtańszy), więc
+$\mathrm{cost}(\Delta f) \ge \mathrm{cost}(\Delta f')$, gdzie $\Delta f'$ to sama część ścieżkowa, o wartości $l - h$. Każda
+ścieżka $s \to t$ ma koszt co najmniej $d$, więc
+\[
+  \mathrm{cost}(f^*_l) = \mathrm{cost}(f^*_h) + \sum_{\text{ścieżki } S} \mathrm{cost}(S)
+  \ge \mathrm{cost}(f^*_h) + (l - h)\, d = \mathrm{cost}(g).
+\]
+Zatem $g$ też jest najtańszym przepływem o wartości $l$.
+
+%-------------------------------------------------------------------------------
+\zadanie{6}{P}
+\begin{tresc}
+Sformalizuj nieco bardziej skomplikowany i bardziej wydajny algorytm na znajdowanie najtańszego przepływu maksymalnego.
+Przeanalizuj jego złożoność czasową.
+
+\emph{Uwaga:} Chodzi o algorytm oparty o framework podobny jak w algorytmie Dinitza.
+
+Chcielibyśmy ograniczyć liczbę iteracji przez coś co zależy od rozmiaru sieci oraz kosztów krawędzi, a nie zależy od
+przepustowości krawędzi czy wartości przepływu maksymalnego.
+\end{tresc}
+
+W notatkach są tylko odnośniki: \url{https://codeforces.com/blog/entry/105658},
+\url{http://e-maxx.ru/algo/min_cost_flow_negative_cycles}.
+
+\begin{uzup}
+Pomysł (,,primal-dual'' / Dinitz na kosztach): w jednej fazie, przy potencjałach jak w zad.~4, bierzemy podsieć krawędzi o
+zerowym koszcie zredukowanym (wszystkie najkrótsze ścieżki) i wypychamy w niej przepływ blokujący algorytmem Dinitza. Po fazie
+odległość $d(t)$ (w oryginalnych kosztach) ściśle rośnie. Przy całkowitych, nieujemnych kosztach $d(t)$ przyjmuje wartości
+z $\{0, \dots, (V-1)C\}$, więc faz jest $O(VC)$, a każda kosztuje Dijkstrę plus przepływ blokujący, $O(V E)$ -- łącznie
+$O(V^2 E \cdot C)$, niezależnie od przepustowości.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{7}{X}
+\begin{tresc}
+Na wykładzie (i w kilku powyższych zadaniach) zakładaliśmy, że w wejściowej sieci przepływowej nie ma cykli o ujemnych
+kosztach. Zaprezentuj algorytm, który radzi sobie ze znajdowaniem najtańszego maksymalnego przepływu również w sieciach,
+w których mogą być cykle o ujemnym koszcie.
+
+\emph{Wskazówka:} Skorzystaj z wzmianki z wykładu o eliminowaniu cykli o ujemnych wagach. Dopracuj jednak szczegóły
+algorytmu (liczbę iteracji oraz sposób znajdowania cykli), żeby osiągnąć rozsądną złożoność.
+\end{tresc}
+
+\textbf{Szukanie ujemnego cyklu.}
+\begin{enumerate}
+  \item Wykonaj $n$ iteracji Bellmana--Forda (gdzie normalnie wystarcza $n-1$), pamiętając poprzedników $\mathrm{pred}$
+    (zaczynamy od $d \equiv 0$, czyli jak ze sztucznego źródła połączonego ze wszystkimi wierzchołkami).
+  \item Jeżeli w ostatniej iteracji $d[v] \le d[u] + w(u,v)$ dla wszystkich $(u,v) \in E$, to nie ma ujemnych cykli.
+  \item W przeciwnym przypadku weźmy dowolną krawędź $(u,v)$, która została zrelaksowana w ostatniej iteracji, i cofajmy się
+    po poprzednikach od $v$, dopóki nie znajdziemy cyklu $C$ -- zwracamy $C$.
+\end{enumerate}
+
+\begin{lemat}
+Cofając się od $v$, nie dojdziemy do źródła.
+\end{lemat}
+\begin{proof}
+Gdybyśmy doszli do źródła, to $d[v]$ byłoby długością ścieżki o co najwyżej $n-1$ krawędziach, a takie ścieżki są
+uwzględnione po $n-1$ iteracjach. Wtedy w $n$-tej iteracji nie poprawilibyśmy $d[v]$ -- sprzeczność, bo $d[v]$ zostało
+zrelaksowane.
+\end{proof}
+
+\begin{lemat}
+Cykl $C$ w grafie poprzedników ma ujemną wagę.
+\end{lemat}
+\begin{proof}
+Niech $C = v_1 v_2 \dots v_k$ (indeksy modulo $k$), $v_i = \mathrm{pred}[v_{i+1}]$. Gdy $d[v_{i+1}]$ było aktualizowane po
+raz ostatni, zostało ustawione na $d[v_i] + w(v_i, v_{i+1})$; potem $d[v_{i+1}]$ się nie zmieniło, a $d[v_i]$ nie mogło
+urosnąć (Bellman--Ford tylko zmniejsza oszacowania). Zatem
+\[
+  d[v_{i+1}] \ge d[v_i] + w(v_i, v_{i+1}),
+\]
+czyli
+\[
+  \sum d[v_{i+1}] \ge \sum d[v_i] + \sum w(v_i, v_{i+1}),
+\]
+\[
+  \text{a ponieważ } \textstyle\sum d[v_{i+1}] = \sum d[v_i], \text{ to } 0 \ge \sum w(v_i, v_{i+1}).
+\]
+Żeby pokazać, że $\sum w(v_i, v_{i+1}) \ne 0$, wystarczy jedna ostra nierówność. Weźmy krawędź cyklu $(v_i, v_{i+1})$
+zaktualizowaną (jako wskaźnik $\mathrm{pred}$) najwcześniej. Wtedy $(v_{i-1}, v_i)$ została zaktualizowana później, tzn.
+$d[v_i]$ spadło po ustawieniu $d[v_{i+1}]$, co daje ostrą nierówność
+\[
+  d[v_{i+1}] > d[v_i] + w(v_i, v_{i+1}),
+\]
+więc $0 > \sum w(v_i, v_{i+1})$.
+\end{proof}
+
+Mamy więc algorytm znajdowania ujemnego cyklu w czasie $O(VE)$. Teraz możemy puścić $\min_{e \in C} c_f(e)$ przepływu po
+cyklu $C$: nie zmieni to wartości przepływu, a pomniejszy koszt. Powtarzamy, dopóki istnieje ujemny cykl.
+
+Całkowity czas (dla całkowitych danych): $O(VE) \cdot (\text{maksymalny możliwy spadek kosztu})$, bo każda iteracja
+zmniejsza koszt o co najmniej $1$.
+
+\begin{uzup}
+Maksymalny spadek kosztu można oszacować przez $O(E \cdot U \cdot C)$ ($U$ -- maks.~przepustowość, $C$ -- maks.~$|$koszt$|$),
+więc całość to $O(V E^2 U C)$ -- pseudowielomianowo.
+\end{uzup}
+
+\rozwcw{}
+\begin{enumerate}
+  \item Liczymy dowolny maksymalny przepływ.
+  \item Dopóki w sieci residualnej istnieje cykl o ujemnej wadze, puszczamy po nim minimalną przepustowość residualną na tym
+    cyklu (,,usuwamy cyrkulację'').
+\end{enumerate}
+Jeżeli za każdym razem wybieramy cykl o minimalnej średniej wadze (\emph{minimum mean cycle}), to liczba iteracji jest
+wielomianowa (Goldberg--Tarjan).
+
+%-------------------------------------------------------------------------------
+\zadanie{8}{X}
+\begin{tresc}
+Zaproponuj algorytm do znajdowania największego przepływu o koszcie nie przekraczającym podanego na wejściu limitu.
+\end{tresc}
+
+Korzystamy z obserwacji z wykładu (Obs.~1: powiększenie najtańszego przepływu wzdłuż najkrótszej ścieżki w sieci residualnej
+daje najtańszy przepływ o większej wartości -- patrz zad.~5; Obs.~2: przepływ zerowy jest najtańszym przepływem o wartości
+$0$, gdy nie ma ujemnych cykli).
+\begin{itemize}
+  \item Zaczynamy od przepływu zerowego, czyli najtańszego przepływu o wartości $0$.
+  \item Powiększamy ten przepływ najkrótszymi ścieżkami powiększającymi, dopóki mieścimy się w limicie.
+  \item Zostajemy z poprawnym przepływem, którego optymalność wynika z Obs.~1 i Obs.~2.
+\end{itemize}
+
+\begin{uzup}
+Szczegół: na ostatniej ścieżce (o koszcie jednostkowym $d > 0$) zwykle nie mieścimy się z całą przepustowością -- puszczamy
+wtedy tylko $\lfloor (\text{limit} - \text{koszt})/d \rfloor$ (lub ułamek, jeżeli przepływ nie musi być całkowity). Optymalność:
+koszt najtańszego przepływu jako funkcja wartości jest wypukły i kawałkami liniowy (nachylenia to kolejne $d$, niemalejące),
+więc największa wartość mieszcząca się w limicie leży na odcinku, na którym się zatrzymaliśmy.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{9}{$\sim$}
+\begin{tresc}
+Pokaż, że w grafach dwudzielnych problemy znajdowania najtańszego skojarzenia doskonałego oraz najcięższego skojarzenia są
+równoważne.
+
+\emph{Uwagi:} Postaraj się, żeby Twoje redukcje nie zwiększały nadmiernie rozmiaru instancji. Jako bonus, możesz też
+rozważyć czy założenie o dwudzielności grafu jest konieczne.
+\end{tresc}
+
+\textbf{Koncept.} Aby w problemie MAX istniało skojarzenie doskonałe, dodajemy krawędzie o wadze $0$ między niepołączonymi
+wierzchołkami; przemnażamy wagi przez $-1$ i szukamy MIN PM.
+
+\rozwcw{} A -- rozwiązanie najtańszego skojarzenia doskonałego (MIN PM), B -- rozwiązanie najcięższego skojarzenia (MAX).
+\begin{itemize}
+  \item $A \to B$ (umiemy B, chcemy A): krawędź $G$ o wadze $w$ zamieniamy na krawędź $G'$ o wadze $D - w$, gdzie $D$ jest
+    ,,duże''. Każde skojarzenie doskonałe ma tyle samo krawędzi, a przy dużym $D$ najcięższe skojarzenie jest doskonałe (jeżeli
+    takie istnieje) i minimalizuje $\sum w$.
+  \item $B \to A$ (umiemy A, chcemy B): krawędź o wadze $w$ zamieniamy na krawędź o wadze $-w$ i dodajemy krawędzie o wadze $0$,
+    żeby skojarzenie doskonałe zawsze istniało. Może istnieć rozwiązanie, które nie ,,używa'' każdego wierzchołka -- dlatego
+    bierzemy graf i kopię tego grafu, łącząc każdy wierzchołek z jego kopią krawędzią o wadze $0$ (wierzchołek ,,niewykorzystany''
+    paruje się ze swoją kopią).
+\end{itemize}
+
+\begin{uzup}
+W $A \to B$ wystarczy $D > \sum_e |w(e)|$ (wtedy skojarzenie z większą liczbą krawędzi jest zawsze cięższe). W $B \to A$
+krawędzie o ujemnej wadze najpierw usuwamy (najcięższe skojarzenie ich nie potrzebuje), a kopia grafu ma strony zamienione
+($L' $ po stronie $R$, $R'$ po stronie $L$), więc graf pozostaje dwudzielny; rozmiar rośnie tylko dwukrotnie. Najlżejsze
+skojarzenie doskonałe w nowym grafie ma wagę $-2\cdot$(najcięższe skojarzenie), bo w oryginale i w kopii możemy wybrać to samo.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{10}{X}
+\begin{tresc}
+Danych jest $k$ zadań do wykonania w czasie $n \geqslant k$ dni.
+
+Każde zadanie musi być najpierw przetworzone na pierwszej maszynie, zanim będzie można je wykonać na drugiej maszynie. Każda
+maszyna danego dnia może przetwarzać co najwyżej jedno zadanie. Dopuszczalne jest wykonanie tego samego zadania na obu
+maszynach.
+
+Dane są $n$-elementowe tablice kosztów: $A_i$ oraz $B_i$ określające koszt użycia odpowiednio pierwszej lub drugiej maszyny
+w $i$-tym dniu.
+
+Zaproponuj algorytm ustalający najmniejszy koszt wykonania $k$ zadań.
+\end{tresc}
+
+Każde zadanie dostaje dzień, lub każdy dzień dostaje zadanie -- zadania są nierozróżnialne, więc wystarczy przepływ $k$
+jednostek ,,zadanie $\to$ dzień na A $\to$ dzień na B $\to$ zadanie''.
+
+\textbf{Moja sieć.} $s \to s'$ o przepustowości $k$ (koszt $0$); $s' \to A_i$ o przepustowości $1$ i koszcie $A_i$ dla każdego
+dnia $i$; $A_i \to B_j$ dla $j \ge i$ (przepustowość $1$); $B_j \to t$ o przepustowości $1$ i koszcie $B_j$. Najtańszy przepływ
+o wartości $k$ to odpowiedź. Ta sieć ma jednak kwadratowo wiele krawędzi.
+
+\rozwcw{} Zamiast krawędzi $A_i \to B_j$ dla wszystkich $j \ge i$ dodajemy krawędzie ,,czekam'': $A_i \to A_{i+1}$
+o przepustowości $\infty$ (np.~$\infty = k$) i koszcie $0$, oraz $A_i \to B_i$ o przepustowości $1$. Wtedy sieć nie ma
+kwadratowej liczby krawędzi i jest liniowa.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, v/.style={circle,draw,inner sep=1.5pt}, x=1.8cm, y=0.9cm]
+  \node[v,label=left:$s$] (s) at (-0.5,-1.5) {};
+  \foreach \i/\y in {1/0,2/-1,3/-2,4/-3.5} {
+    \node[v] (a\i) at (1,\y) {};
+    \node[v] (b\i) at (2.5,\y) {};
+    \draw[->] (s) -- (a\i);
+    \draw[->] (a\i) -- node[above,font=\scriptsize] {$1$} (b\i);
+  }
+  \node at (1,-2.7) {$\vdots$}; \node at (2.5,-2.7) {$\vdots$};
+  \node[v,label=right:$t$] (t) at (4,-1.5) {};
+  \foreach \i in {1,...,4} \draw[->] (b\i) -- (t);
+  \draw[->] (a1) -- node[left,font=\scriptsize] {$\infty$} (a2);
+  \draw[->] (a2) -- node[left,font=\scriptsize] {$\infty$} (a3);
+  \node[above] at (a1.north) {A}; \node[above] at (b1.north) {B};
+  \node[font=\scriptsize] at (0.1,-0.3) {$k$ łącznie};
+\end{tikzpicture}
+\end{center}
+
+\begin{uzup}
+Koszty: $s \to A_i$ ma przepustowość $1$ i koszt $A_i$ (źródło ma łącznie $k$ jednostek), $B_i \to t$ ma przepustowość $1$
+i koszt $B_i$. Krawędź $A_i \to B_i$ dopuszcza wykonanie zadania na drugiej maszynie tego samego dnia; jeżeli to niedozwolone,
+zamiast niej dajemy $A_i \to B_{i+1}$. Sieć ma $O(n)$ wierzchołków i krawędzi, a najtańszy przepływ o wartości $k$ liczymy
+$k$ razy Dijkstrą z potencjałami (zad.~4): $O(k\, n \log n)$.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{11}{P}
+\begin{tresc}
+Na wykładzie pokazano szkic algorytmu węgierskiego na znajdowanie najdroższego skojarzenia w grafie dwudzielnym.
+
+Doprecyzuj jego szczegóły tak, żeby zredukować jego złożoność czasową do $\mathcal{O}(n^3)$.
+
+\emph{Prośba:} Skorzystaj ze wskazówek podanych na wykładzie, ale mniej machaj rękami. W szczególności: pseudokod algorytmu
+na tablicy będzie (bardzo) mile widziany.
+\end{tresc}
+
+W notatkach jest tylko odnośnik: \url{https://codeforces.com/blog/entry/128703}.
+
+%-------------------------------------------------------------------------------
+\zadanie{12}{--}
+\begin{tresc}
+Rozważmy nieważony graf (każda krawędź ma jednostkowy koszt), w którym krawędzie mają etykiety (z jakiegoś uporządkowanego
+alfabetu).
+
+Zaproponuj algorytm znajdujący najmniejsze leksykograficznie minimalne $(s,t)$-cięcie w tym grafie.
+\end{tresc}
+
+Odnośniki z notatek: \url{https://codeforces.com/blog/entry/134095}, \url{https://codeforces.com/blog/entry/128552}.
+
+\textbf{Moje podejście.} Niech koszt odpowiada literze. Definicje cięcia: (1) zbiór $S$; (2) zbiór krawędzi między $S$ i $T$.
+Lemat 1: wszystkie minimalne $s$-$t$ cięcia ,,są w przepływie'' (krawędzie każdego minimalnego cięcia są nasycone przez każdy
+maksymalny przepływ). Obserwacja: możemy łatwo przejść po wszystkich cięciach w przepływie, wyrzucając każdą krawędź z grafu
+w czasie $O(1)$.
+
+\rozwcw{} (Nie korzystamy z min cost max flow; minimalność rozumiemy względem zbiorów $S$, $T$.) Puszczamy maksymalny przepływ
+i dostajemy sieć residualną. Twierdzenie z poprzedniej listy: minimalne cięcie nie ma residualnych krawędzi z $S$ do $T$.
+
+Które krawędzie nie mogą należeć do minimalnego cięcia? Np.~krawędź $u \to v$ (nasycona), gdy w sieci residualnej jest ścieżka
+z $v$ z powrotem do $u$ -- wtedy $u$ i $v$ muszą być po tej samej stronie.
+
+\textbf{A jak przez min cost max flow?} (kolejno) Mamy krawędź; czy istnieje minimalne cięcie, które ją zawiera?
+\begin{enumerate}
+  \item Sortujemy krawędzie po etykiecie.
+  \item Po kolei: czy istnieje choć jedno minimalne cięcie, które zawiera poprzednio wybrany podzbiór krawędzi oraz tę, na
+    którą aktualnie patrzymy?
+\end{enumerate}
+Sprawdzenie, czy istnieje takie minimalne cięcie: krawędzie, które chcemy mieć w cięciu, dostają koszt $-1$, reszta $0$.
+Sprawdzamy, czy najtańszy maksymalny przepływ ma koszt $= -(\text{liczba tych krawędzi})$.
+
+\begin{uzup}
+Uwaga: to, że maksymalny przepływ nasyca wybrane krawędzie, jest warunkiem koniecznym, ale nie wystarczającym, żeby leżały
+we wspólnym minimalnym cięciu. Prostsze i poprawne sprawdzenie: krawędź $(u,v)$ ,,wymuszamy'' w cięciu, dodając krawędzie
+$s \to u$ i $v \to t$ o przepustowości $\infty$; wybrane krawędzie mieszczą się we wspólnym minimalnym cięciu $\iff$ wartość
+maksymalnego przepływu się nie zmieniła. Każde sprawdzenie to jeden max-flow (można go dopychać przyrostowo z sieci
+residualnej), a cięcie budujemy zachłannie po posortowanych krawędziach.
+\end{uzup}
+
+%-------------------------------------------------------------------------------
+\zadanie{13}{--}
+\begin{tresc}
+Znajdź i zaprezentuj problem ważony (inny niż pokazany na wykładzie) oraz jego rozwiązanie, w którym algorytm używa metody
+prymalno-dualnej.
+\end{tresc}
+
+\rozwcw{} \textbf{Problem minimalnej arborescencji.}
+
+\emph{Definicja.} Arborescencja $\iff$ skierowane drzewo spinające. Dostajemy graf skierowany $G = (V, A)$ z korzeniem $r$, do
+którego nic nie wchodzi (gdyby wchodziło, to możemy te krawędzie zignorować). $r$-arborescencja to $F \subseteq A$ taki, że
+z $r$ da się dojść do dowolnego $v$ na dokładnie jeden sposób. Mamy wagi krawędzi $c : A \to \mathbb{R}_{\ge 0}$ i szukamy
+najtańszej $r$-arborescencji.
+
+\textbf{Program.} $\delta(S)$ -- zbiór krawędzi wchodzących do $S$.
+\begin{align*}
+  \min\ & \sum_{a \in A} c_a x_a \\
+  & \sum_{a \in \delta(S)} x_a \ge 1 \qquad \forall_{S \subseteq V \setminus \{r\}}
+    && \text{(do każdego da się dojść)} \\
+  & \sum_{a \in \delta(\{v\})} x_a = 1 \qquad \forall_{v \in V \setminus \{r\}}
+    && \text{(do każdego wchodzi $1$ krawędź)} \\
+  & x_a \in \{0, 1\} \qquad \forall_{a \in A}.
+\end{align*}
+
+\textbf{Relaksacja.}
+\begin{align*}
+  \min\ & \sum_{a \in A} c_a x_a \\
+  & \sum_{a \in \delta(S)} x_a \ge 1 \qquad \forall_{S \subseteq V \setminus \{r\}}, \\
+  & 0 \le x_a \qquad \forall_{a \in A}.
+\end{align*}
+Drugie (równościowe) ograniczenie możemy pominąć, bo koszty są dodatnie i nie opłaca nam się mieć więcej niż $1$ krawędzi
+wchodzącej; mniej też nie możemy mieć, bo wymusza to pierwszy warunek.
+
+\textbf{Program dualny.}
+\begin{align*}
+  \max\ & \sum_{S \subseteq V \setminus \{r\}} y_S \\
+  & \sum_{S : a \in \delta(S)} y_S \le c_a \qquad \forall_{a \in A}, \\
+  & y_S \ge 0 \qquad \forall_{S \subseteq V \setminus \{r\}}.
+\end{align*}
+
+\textbf{Warunki komplementarności} ($F$ -- zbiór wybranych krawędzi, $x_a = 1$):
+\begin{align*}
+  y_S > 0 &\implies |F \cap \delta(S)| = 1, \\
+  x_a > 0 &\implies \sum_{S : a \in \delta(S)} y_S = c_a .
+\end{align*}
+
+\textbf{Algorytm.}
+
+\begin{algorithm}[H]
+  $F \gets \emptyset$\;
+  \While{pewien $v \in V$ jest nieosiągalny z $r$ po $F$}{
+    wybierz $S \subseteq V \setminus \{r\}$: silnie spójną składową $(V, F)$,\\
+    \quad do której nie wchodzi żadna krawędź z $F$\;
+    zwiększaj $y_S$, aż dla pewnej $a \in \delta(S)$ ograniczenie\\
+    \quad $\sum_{S' : a \in \delta(S')} y_{S'} \le c_a$ stanie się ciasne\;
+    $a_j \gets a$, \ $F \gets F \cup \{a_j\}$\;
+  }
+  \For{$i \gets |F|$ \KwTo $1$}{
+    \If{z $r$ da się dojść do wszystkich po $F \setminus \{a_i\}$}{
+      $F \gets F \setminus \{a_i\}$\;
+    }
+  }
+\end{algorithm}
+
+\begin{lemat}
+Na koniec $\sum_{a \in \delta(S)} x_a \ge 1$ dla każdego $S \subseteq V \setminus \{r\}$ (rozwiązanie jest dopuszczalne).
+\end{lemat}
+Wynika to z tego, że po pierwszej pętli warunek będzie spełniony (z $r$ osiągamy wszystko), a druga pętla usuwa tylko
+krawędzie, bez których nadal osiągamy wszystko.
+
+Trzeba też pokazać, że druga pętla zachowuje komplementarność, tzn.~jeżeli $y_S > 0$, to do $S$ wchodzi dokładnie jedna
+krawędź z $F$. Pokazujemy, że ona faktycznie ,,działa'': gdyby do $S$ (z $y_S > 0$) wchodziły dwie krawędzie $a_i$ i $a_j$,
+$i < j$, to $S$ było silnie spójne w momencie, gdy $y_S$ rosło, czyli wewnątrz $S$ były już krawędzie $a_k$, $k < j$,
+prowadzące od końca $a_i$ do końca $a_j$. Wtedy $a_j$ zostanie wyrzucona jako pierwsza (pętla idzie od końca), bo bez niej
+i tak dojdziemy do wszystkich.
+
+\textbf{Złożoność.} W każdej iteracji bierzemy jedną krawędź, więc liczba iteracji jest ograniczona przez liczbę krawędzi --
+złożoność jest ograniczona przez jakiś wielomian.
+
+\begin{uzup}
+Wynik jest optymalny (a nie tylko przybliżony): po drugiej pętli spełnione są oba warunki komplementarności, więc
+$\sum c_a x_a = \sum y_S$, a z dualności słabej to jest optimum. Jest to wersja prymalno-dualna algorytmu Edmondsa (Chu--Liu);
+opis np.~w notatkach Williamsona.
+\end{uzup}

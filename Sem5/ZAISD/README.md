@@ -24,5 +24,6 @@ Przepisane z odręcznych notatek z ćwiczeń - mogą zawierać drobne błędy.
 | 4 | Przepływy cz. 1 |
 | 5 | Przepływy cz. 2 i skojarzenia |
 | 6 | Programowanie liniowe |
+| 7 | Przepływy i skojarzenia ważone |
 
 </details>

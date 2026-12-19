@@ -3,9 +3,9 @@
 [\[English\]](README.en.md)
 
 ## [Semestr 9](Sem9/)
-- Seminar: Generative AI
-- Seminarium: Wielkie modele językowe
-- Seminarium: Współczesne narzędzia do wytwarzania aplikacji webowych
+- [Seminar: Generative AI](Sem9/SemGenAI/)
+- [Seminarium: Wielkie modele językowe](Sem9/SemLM/)
+- [Seminarium: Współczesne narzędzia do wytwarzania aplikacji webowych](Sem9/SemWeb/)
 
 ## [Semestr 8](Sem8/)
 - Języki Formalne i Złożoność Obliczeniowa

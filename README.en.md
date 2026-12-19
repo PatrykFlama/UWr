@@ -4,9 +4,9 @@
 [\[Polish\]](README.md)
 
 ## [Term 9](Sem9/)
-- Seminar: Generative AI
-- Seminar: Large Language Models
-- Seminar: Modern tools for developing web applications
+- [Seminar: Generative AI](Sem9/SemGenAI/)
+- [Seminar: Large Language Models](Sem9/SemLM/)
+- [Seminar: Modern tools for developing web applications](Sem9/SemWeb/)
 
 ## [Term 8](Sem8/)
 - Formal Languages and Computational Complexity
